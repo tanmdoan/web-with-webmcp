@@ -4,6 +4,12 @@ import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 
 const config = defineConfig({
+  server: {
+    allowedHosts: [".on.boat.dev"],
+  },
+  preview: {
+    allowedHosts: [".on.boat.dev"],
+  },
   resolve: {
     tsconfigPaths: true,
   },
