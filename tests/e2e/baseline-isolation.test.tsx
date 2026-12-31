@@ -3,37 +3,53 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { getRegisteredTools, resetModelContextBridge } from "@/lib/webmcp"
 import {
-  BASELINE_STORAGE_KEY,
+  BASELINE_DATASET_ID,
   BaselineShiftStudioWorkspace,
   Route as BaselineRoute,
 } from "@/routes/baseline"
+import { openScheduleDatabase } from "@/server/db.server"
 import {
-  SCHEDULE_STORAGE_KEY,
+  loadDataset,
+  resetDataset,
+  saveDatasetDomainData,
+} from "@/server/scheduleRepository.server"
+import { MAIN_DATASET_ID, type DatasetId } from "@/server/scheduleSchemas"
+import {
   createScheduleStore,
+  type SchedulePersistenceAdapter,
   type ScheduleStore,
 } from "@/store/scheduleStore"
 
 const FIXED_ANCHOR = "2026-01-07" // Wednesday of week starting Monday 2026-01-05
 
-function createBaselineTestStore(
-  options: { persist?: boolean; storageKey?: string } = {},
-): ScheduleStore {
+function createBaselineTestStore(): ScheduleStore {
   return createScheduleStore({
-    persist: options.persist ?? false,
-    storageKey: options.storageKey ?? BASELINE_STORAGE_KEY,
+    persist: false,
     anchorDate: FIXED_ANCHOR,
   })
 }
 
+function createSqliteTestAdapter(
+  db: ReturnType<typeof openScheduleDatabase>,
+  datasetId: DatasetId,
+): SchedulePersistenceAdapter {
+  return {
+    load: async () => loadDataset(db, datasetId, FIXED_ANCHOR),
+    save: async (snapshot) => {
+      saveDatasetDomainData(db, datasetId, snapshot)
+    },
+    reset: async (anchorDate) =>
+      resetDataset(db, datasetId, anchorDate ?? FIXED_ANCHOR),
+  }
+}
+
 describe("Baseline route (/baseline) isolation", () => {
   beforeEach(() => {
-    window.localStorage.clear()
     resetModelContextBridge({ clearGlobals: true })
   })
 
   afterEach(() => {
     cleanup()
-    window.localStorage.clear()
     resetModelContextBridge({ clearGlobals: true })
   })
 
@@ -78,78 +94,95 @@ describe("Baseline route (/baseline) isolation", () => {
     expect(navigator.modelContext).toBeUndefined()
   })
 
-  it("uses a dedicated localStorage key isolated from the main / route", () => {
-    expect(BASELINE_STORAGE_KEY).toBe("roast-hearth-schedule-baseline-v1")
-    expect(BASELINE_STORAGE_KEY).not.toBe(SCHEDULE_STORAGE_KEY)
+  it("uses a dedicated SQLite dataset isolated from the main / route", async () => {
+    expect(BASELINE_DATASET_ID).toBe("baseline")
+    expect(MAIN_DATASET_ID).toBe("main")
+    expect(BASELINE_DATASET_ID).not.toBe(MAIN_DATASET_ID)
 
-    const baselineStore = createBaselineTestStore({
-      persist: true,
-      storageKey: BASELINE_STORAGE_KEY,
-    })
-    const mainStore = createScheduleStore({
-      persist: true,
-      storageKey: SCHEDULE_STORAGE_KEY,
-      anchorDate: FIXED_ANCHOR,
-    })
+    const db = openScheduleDatabase(":memory:")
+    try {
+      const baselineAdapter = createSqliteTestAdapter(db, BASELINE_DATASET_ID)
+      const mainAdapter = createSqliteTestAdapter(db, MAIN_DATASET_ID)
 
-    // Editing a shift on /baseline persists only under the baseline storage key
-    const baselineCreated = baselineStore.createShift({
-      employeeId: null,
-      locationId: "loc-downtown",
-      date: "2026-01-05",
-      startTime: "10:00",
-      endTime: "14:00",
-      role: "barista",
-      breakMinutes: 0,
-      status: "draft",
-      notes: "Baseline-only shift",
-    })
+      const baselineStore = createScheduleStore({
+        persistence: baselineAdapter,
+        saveDebounceMs: 0,
+        initialDataset: await baselineAdapter.load!(),
+      })
+      const mainStore = createScheduleStore({
+        persistence: mainAdapter,
+        saveDebounceMs: 0,
+        initialDataset: await mainAdapter.load!(),
+      })
 
-    expect(window.localStorage.getItem(BASELINE_STORAGE_KEY)).toContain(
-      baselineCreated.id,
-    )
-    expect(window.localStorage.getItem(SCHEDULE_STORAGE_KEY)).toBeNull()
+      // Editing a shift on /baseline persists only under the baseline dataset
+      const baselineCreated = baselineStore.createShift({
+        employeeId: null,
+        locationId: "loc-downtown",
+        date: "2026-01-05",
+        startTime: "10:00",
+        endTime: "14:00",
+        role: "barista",
+        breakMinutes: 0,
+        status: "draft",
+        notes: "Baseline-only shift",
+      })
+      await baselineStore.flushPendingSave()
 
-    const reloadedMainStore = createScheduleStore({
-      persist: true,
-      storageKey: SCHEDULE_STORAGE_KEY,
-      anchorDate: FIXED_ANCHOR,
-    })
-    expect(
-      reloadedMainStore.getState().shifts.some((s) => s.id === baselineCreated.id),
-    ).toBe(false)
+      const reloadedMainStore = createScheduleStore({
+        persistence: mainAdapter,
+        initialDataset: await mainAdapter.load!(),
+      })
+      expect(
+        reloadedMainStore
+          .getState()
+          .shifts.some((s) => s.id === baselineCreated.id),
+      ).toBe(false)
 
-    // Editing a shift on / does not leak into /baseline
-    const mainCreated = mainStore.createShift({
-      employeeId: null,
-      locationId: "loc-downtown",
-      date: "2026-01-06",
-      startTime: "11:00",
-      endTime: "15:00",
-      role: "kitchen",
-      breakMinutes: 0,
-      status: "draft",
-      notes: "Main-only shift",
-    })
+      // Editing a shift on / does not leak into /baseline
+      const mainCreated = mainStore.createShift({
+        employeeId: null,
+        locationId: "loc-downtown",
+        date: "2026-01-06",
+        startTime: "11:00",
+        endTime: "15:00",
+        role: "kitchen",
+        breakMinutes: 0,
+        status: "draft",
+        notes: "Main-only shift",
+      })
+      await mainStore.flushPendingSave()
 
-    expect(window.localStorage.getItem(SCHEDULE_STORAGE_KEY)).toContain(
-      mainCreated.id,
-    )
+      const reloadedBaselineStore = createScheduleStore({
+        persistence: baselineAdapter,
+        initialDataset: await baselineAdapter.load!(),
+      })
+      expect(
+        reloadedBaselineStore
+          .getState()
+          .shifts.some((s) => s.id === baselineCreated.id),
+      ).toBe(true)
+      expect(
+        reloadedBaselineStore
+          .getState()
+          .shifts.some((s) => s.id === mainCreated.id),
+      ).toBe(false)
 
-    const reloadedBaselineStore = createBaselineTestStore({
-      persist: true,
-      storageKey: BASELINE_STORAGE_KEY,
-    })
-    expect(
-      reloadedBaselineStore
-        .getState()
-        .shifts.some((s) => s.id === baselineCreated.id),
-    ).toBe(true)
-    expect(
-      reloadedBaselineStore
-        .getState()
-        .shifts.some((s) => s.id === mainCreated.id),
-    ).toBe(false)
+      // Resetting /baseline restores only the baseline dataset
+      baselineStore.resetDemoData(FIXED_ANCHOR)
+      await baselineStore.flushPendingSave()
+
+      const baselineAfterReset = await baselineAdapter.load!()
+      const mainAfterBaselineReset = await mainAdapter.load!()
+      expect(
+        baselineAfterReset.shifts.some((s) => s.id === baselineCreated.id),
+      ).toBe(false)
+      expect(
+        mainAfterBaselineReset.shifts.some((s) => s.id === mainCreated.id),
+      ).toBe(true)
+    } finally {
+      db.close()
+    }
   })
 
   it("overrides the route meta description without mentioning WebMCP", async () => {

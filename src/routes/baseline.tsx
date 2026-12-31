@@ -1,4 +1,4 @@
-import { useCallback } from "react"
+import { useCallback, useMemo, useRef } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 
 import {
@@ -7,12 +7,18 @@ import {
   type ScheduleRouteSearch,
   type ScheduleWorkspaceProps,
 } from "@/components/workspace"
+import type { ScheduleDataset } from "@/lib/schedule/types"
+import {
+  createServerSchedulePersistence,
+  loadScheduleDataset,
+} from "@/server/schedule.functions"
+import { BASELINE_DATASET_ID } from "@/server/scheduleSchemas"
 import { createScheduleStore } from "@/store/scheduleStore"
 
-export const BASELINE_STORAGE_KEY = "roast-hearth-schedule-baseline-v1"
+export { BASELINE_DATASET_ID }
 
 export const baselineScheduleStore = createScheduleStore({
-  storageKey: BASELINE_STORAGE_KEY,
+  persistence: createServerSchedulePersistence(BASELINE_DATASET_ID),
 })
 
 export type BaselineWorkspaceProps = Omit<ScheduleWorkspaceProps, "overlay">
@@ -20,6 +26,8 @@ export type BaselineWorkspaceProps = Omit<ScheduleWorkspaceProps, "overlay">
 export const Route = createFileRoute("/baseline")({
   validateSearch: (search): ScheduleRouteSearch =>
     validateScheduleSearch(search),
+  loader: () =>
+    loadScheduleDataset({ data: { datasetId: BASELINE_DATASET_ID } }),
   head: () => ({
     meta: [
       {
@@ -33,8 +41,28 @@ export const Route = createFileRoute("/baseline")({
 })
 
 function BaselineShiftStudioRoute() {
+  const initialDataset = Route.useLoaderData()
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
+
+  const store = useMemo(() => {
+    if (typeof window === "undefined") {
+      return createScheduleStore({
+        persist: false,
+        initialDataset,
+      })
+    }
+    return baselineScheduleStore
+  }, [initialDataset])
+
+  const hydratedDatasetRef = useRef<ScheduleDataset | null>(null)
+  if (
+    typeof window !== "undefined" &&
+    hydratedDatasetRef.current !== initialDataset
+  ) {
+    hydratedDatasetRef.current = initialDataset
+    baselineScheduleStore.hydrate(initialDataset, { silent: true })
+  }
 
   const handleSearchSync = useCallback(
     (nextSearch: ScheduleRouteSearch) => {
@@ -49,7 +77,7 @@ function BaselineShiftStudioRoute() {
 
   return (
     <BaselineShiftStudioWorkspace
-      store={baselineScheduleStore}
+      store={store}
       search={search}
       onSearchSync={handleSearchSync}
     />

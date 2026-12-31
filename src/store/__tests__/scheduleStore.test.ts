@@ -1,8 +1,11 @@
 import { act, renderHook } from "@testing-library/react"
-import { beforeEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { shiftWeek } from "../../lib/schedule/engine"
+import { createSeedData } from "../../lib/schedule/seed"
+import type { ScheduleDataset } from "../../lib/schedule/types"
 import {
   createScheduleStore,
+  DEFAULT_SAVE_DEBOUNCE_MS,
   MAX_HISTORY_SIZE,
   selectFilteredSchedule,
   selectLocationEmployees,
@@ -10,13 +13,48 @@ import {
   selectWeekMetrics,
   selectWeekShifts,
   useScheduleStore,
+  type ScheduleDomainSnapshot,
+  type SchedulePersistenceAdapter,
 } from "../scheduleStore"
 
 const TEST_ANCHOR = "2026-04-08" // Week of 2026-04-06
 
+function createInMemoryAdapter(anchorDate: string = TEST_ANCHOR): {
+  adapter: SchedulePersistenceAdapter
+  getStored: () => ScheduleDataset
+  saveSpy: ReturnType<typeof vi.fn<(snapshot: ScheduleDomainSnapshot) => Promise<void>>>
+  resetSpy: ReturnType<typeof vi.fn<(anchor?: Date | string) => Promise<ScheduleDataset>>>
+} {
+  let stored: ScheduleDataset = createSeedData(anchorDate)
+
+  const saveSpy = vi.fn(async (snapshot: ScheduleDomainSnapshot) => {
+    stored = {
+      ...stored,
+      shifts: snapshot.shifts.map((s) => ({ ...s })),
+      timeOff: snapshot.timeOff.map((t) => ({ ...t })),
+    }
+  })
+
+  const resetSpy = vi.fn(async (anchor?: Date | string) => {
+    stored = createSeedData(anchor ?? anchorDate)
+    return stored
+  })
+
+  return {
+    adapter: {
+      load: async () => stored,
+      save: saveSpy,
+      reset: resetSpy,
+    },
+    getStored: () => stored,
+    saveSpy,
+    resetSpy,
+  }
+}
+
 describe("scheduleStore", () => {
-  beforeEach(() => {
-    window.localStorage.clear()
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it("supports full CRUD lifecycle (create, update, move, duplicate, swap, delete)", () => {
@@ -192,14 +230,25 @@ describe("scheduleStore", () => {
     expect(selectLocationEmployees(store.getState()).length).toBeGreaterThan(0)
   })
 
-  it("persists to localStorage, recovers gracefully from corrupted JSON, and resets demo data", () => {
-    const key = "test-schedule-persist-v1"
+  it("debounces domain saves via persistence adapter, ignores view-only updates, and resets via adapter", async () => {
+    vi.useFakeTimers()
+    const { adapter, getStored, saveSpy, resetSpy } =
+      createInMemoryAdapter(TEST_ANCHOR)
+
     const store1 = createScheduleStore({
-      persist: true,
-      storageKey: key,
+      persistence: adapter,
+      saveDebounceMs: DEFAULT_SAVE_DEBOUNCE_MS,
       anchorDate: TEST_ANCHOR,
     })
 
+    // View-only updates (location, filters, week) must NOT trigger persistence
+    store1.setLocationId("loc-riverside")
+    store1.setFilters({ search: "Maya" })
+    store1.navigateWeek("next")
+    await vi.advanceTimersByTimeAsync(DEFAULT_SAVE_DEBOUNCE_MS * 2)
+    expect(saveSpy).not.toHaveBeenCalled()
+
+    // Rapid burst of domain mutations coalesces into a single debounced save
     const added = store1.createShift({
       locationId: "loc-downtown",
       employeeId: "emp-liam",
@@ -207,31 +256,112 @@ describe("scheduleStore", () => {
       startTime: "09:00",
       endTime: "13:00",
       role: "kitchen",
+      notes: "First draft",
     })
-    store1.setLocationId("loc-riverside")
+    await vi.advanceTimersByTimeAsync(100)
+    expect(saveSpy).not.toHaveBeenCalled()
 
-    // New store instance hydrates persisted shifts & location
+    store1.updateShift(added.id, { notes: "Coalesced final note" })
+    await vi.advanceTimersByTimeAsync(DEFAULT_SAVE_DEBOUNCE_MS)
+    expect(saveSpy).toHaveBeenCalledTimes(1)
+    expect(
+      getStored().shifts.find((s) => s.id === added.id)?.notes,
+    ).toBe("Coalesced final note")
+
+    // Undo and redo both persist their resulting shifts
+    store1.undo()
+    await vi.advanceTimersByTimeAsync(DEFAULT_SAVE_DEBOUNCE_MS)
+    expect(saveSpy).toHaveBeenCalledTimes(2)
+    expect(
+      getStored().shifts.find((s) => s.id === added.id)?.notes,
+    ).toBe("First draft")
+
+    store1.redo()
+    await vi.advanceTimersByTimeAsync(DEFAULT_SAVE_DEBOUNCE_MS)
+    expect(saveSpy).toHaveBeenCalledTimes(3)
+    expect(
+      getStored().shifts.find((s) => s.id === added.id)?.notes,
+    ).toBe("Coalesced final note")
+
+    // New store hydrated from adapter sees persisted shift (but default location)
     const store2 = createScheduleStore({
-      persist: true,
-      storageKey: key,
-      anchorDate: TEST_ANCHOR,
+      persistence: adapter,
+      initialDataset: await adapter.load!(),
     })
     expect(store2.getState().shifts.some((s) => s.id === added.id)).toBe(true)
-    expect(store2.getState().locationId).toBe("loc-riverside")
-
-    // Reset demo data clears custom changes
-    store2.resetDemoData(TEST_ANCHOR)
-    expect(store2.getState().shifts.some((s) => s.id === added.id)).toBe(false)
     expect(store2.getState().locationId).toBe("loc-downtown")
 
-    // Corrupted localStorage falls back cleanly to seed data
-    window.localStorage.setItem(key, "{invalid-json")
-    const store3 = createScheduleStore({
-      persist: true,
-      storageKey: key,
+    // Reset demo data delegates to adapter.reset and restores seed
+    store2.resetDemoData(TEST_ANCHOR)
+    await store2.flushPendingSave()
+    expect(resetSpy).toHaveBeenCalledTimes(1)
+    expect(store2.getState().shifts.some((s) => s.id === added.id)).toBe(false)
+    expect(getStored().shifts.some((s) => s.id === added.id)).toBe(false)
+  })
+
+  it("keeps at most one save in flight at a time and ensures last write wins", async () => {
+    vi.useFakeTimers()
+
+    let inFlightCount = 0
+    let maxConcurrent = 0
+    const savedNotes: string[] = []
+    const resolvers: Array<() => void> = []
+
+    const adapter: SchedulePersistenceAdapter = {
+      save: async (snapshot) => {
+        inFlightCount += 1
+        maxConcurrent = Math.max(maxConcurrent, inFlightCount)
+        const target = snapshot.shifts.find((s) => s.id === "tracked-1")
+        savedNotes.push(target?.notes ?? "")
+        await new Promise<void>((resolve) => {
+          resolvers.push(resolve)
+        })
+        inFlightCount -= 1
+      },
+      reset: async () => createSeedData(TEST_ANCHOR),
+    }
+
+    const store = createScheduleStore({
+      persistence: adapter,
+      saveDebounceMs: 250,
       anchorDate: TEST_ANCHOR,
+      idGenerator: () => "tracked-1",
     })
-    expect(store3.getState().shifts.length).toBeGreaterThan(70)
+
+    // First mutation starts save #1 after 250ms
+    store.createShift({
+      locationId: "loc-downtown",
+      employeeId: "emp-liam",
+      date: "2026-04-08",
+      startTime: "09:00",
+      endTime: "13:00",
+      role: "kitchen",
+      notes: "v1",
+    })
+    await vi.advanceTimersByTimeAsync(250)
+    expect(savedNotes).toEqual(["v1"])
+    expect(inFlightCount).toBe(1)
+
+    // While save #1 is still in flight, perform two more edits (v2, v3)
+    store.updateShift("tracked-1", { notes: "v2" })
+    await vi.advanceTimersByTimeAsync(100)
+    store.updateShift("tracked-1", { notes: "v3" })
+    await vi.advanceTimersByTimeAsync(300)
+
+    // Save #2 must NOT start while save #1 is still running
+    expect(savedNotes).toEqual(["v1"])
+    expect(maxConcurrent).toBe(1)
+
+    // Complete save #1 -> save #2 immediately starts with v3 (v2 coalesced)
+    resolvers.shift()!()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(savedNotes).toEqual(["v1", "v3"])
+    expect(maxConcurrent).toBe(1)
+
+    // Complete save #2
+    resolvers.shift()!()
+    await store.flushPendingSave()
+    expect(inFlightCount).toBe(0)
   })
 
   it("integrates cleanly with React via useScheduleStore and derived selectors", () => {
