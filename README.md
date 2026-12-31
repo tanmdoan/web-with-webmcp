@@ -32,6 +32,15 @@ Visual design tokens, typography (`Plus Jakarta Sans` + `JetBrains Mono` tabular
 
 ---
 
+## Routes
+
+| Route | WebMCP | LocalStorage Key | Purpose |
+| --- | --- | --- | --- |
+| `/` | Enabled (17 tools + floating **WebMCP** Dev Inspector) | `roast-hearth-schedule-v1` | Full Shift Studio workspace with `document.modelContext` / `navigator.modelContext` tools enabled. |
+| `/baseline` | Removed (0 tools, no pill/inspector) | `roast-hearth-schedule-baseline-v1` | Identical Shift Studio UI and seed data with WebMCP fully removed for side-by-side browser-agent benchmarking. |
+
+---
+
 ## Running Locally & in Boat Sandboxes
 
 > All builds, tests, and dev servers are designed to run cleanly inside a **Boat** sandbox (`https://docs.boat.dev`) or any Node 22 + `pnpm` environment.
