@@ -456,13 +456,13 @@ export function WebMcpInspector({
                 aria-selected={activeTab === "tools"}
                 onClick={() => setActiveTab("tools")}
                 className={cn(
-                  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                  "inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-semibold transition-colors",
                   activeTab === "tools"
                     ? "bg-background text-foreground shadow-xs"
                     : "text-on-surface-muted hover:text-foreground",
                 )}
               >
-                <Wrench className="size-3.5" />
+                <Wrench className="size-3.5 shrink-0" />
                 <span>Tools</span>
                 <span className="font-mono text-[11px] tabular-nums opacity-80">
                   ({snapshot.tools.length})
@@ -475,13 +475,13 @@ export function WebMcpInspector({
                 aria-selected={activeTab === "runner"}
                 onClick={() => setActiveTab("runner")}
                 className={cn(
-                  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                  "inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-semibold transition-colors",
                   activeTab === "runner"
                     ? "bg-background text-foreground shadow-xs"
                     : "text-on-surface-muted hover:text-foreground",
                 )}
               >
-                <Terminal className="size-3.5" />
+                <Terminal className="size-3.5 shrink-0" />
                 <span>Run Tool</span>
               </button>
 
@@ -491,13 +491,13 @@ export function WebMcpInspector({
                 aria-selected={activeTab === "traces"}
                 onClick={() => setActiveTab("traces")}
                 className={cn(
-                  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                  "inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-semibold transition-colors",
                   activeTab === "traces"
                     ? "bg-background text-foreground shadow-xs"
                     : "text-on-surface-muted hover:text-foreground",
                 )}
               >
-                <Activity className="size-3.5" />
+                <Activity className="size-3.5 shrink-0" />
                 <span>Trace Log</span>
                 <span className="font-mono text-[11px] tabular-nums opacity-80">
                   ({snapshot.traces.length})

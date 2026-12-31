@@ -284,7 +284,7 @@ export function ShiftCardView({
           )}
 
           {isDraft &&
-            (isCompact ? (
+            (isCompact || isOpenShift ? (
               <span
                 title="Draft shift (unpublished)"
                 aria-label="Draft shift"
