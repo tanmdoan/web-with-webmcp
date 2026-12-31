@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from "react"
-import { z } from "zod"
 import {
   applyFilters,
   autoFillOpenShifts as runAutoFillOpenShifts,
@@ -14,11 +13,9 @@ import { createSeedData } from "../lib/schedule/seed"
 import {
   CreateShiftInputSchema,
   DEFAULT_SCHEDULE_FILTERS,
-  IsoDateSchema,
   ROLE_LABELS,
   ScheduleFiltersSchema,
   ShiftSchema,
-  TimeOffRequestSchema,
   UpdateShiftInputSchema,
   type AutoFillResult,
   type CopyPreviousWeekResult,
@@ -37,18 +34,22 @@ import {
   type UpdateShiftInput,
   type WeekMetrics,
 } from "../lib/schedule/types"
+import { createServerSchedulePersistence } from "../server/schedule.functions"
+import { MAIN_DATASET_ID } from "../server/scheduleSchemas"
 
 export const MAX_HISTORY_SIZE = 50
-export const SCHEDULE_STORAGE_KEY = "roast-hearth-schedule-v1"
+export const DEFAULT_SAVE_DEBOUNCE_MS = 250
 
-const PersistedScheduleSchema = z.object({
-  version: z.literal(1),
-  shifts: z.array(ShiftSchema),
-  timeOff: z.array(TimeOffRequestSchema).optional(),
-  weekStart: IsoDateSchema.optional(),
-  locationId: z.string().min(1).optional(),
-  filters: ScheduleFiltersSchema.optional(),
-})
+export interface ScheduleDomainSnapshot {
+  shifts: Shift[]
+  timeOff: TimeOffRequest[]
+}
+
+export interface SchedulePersistenceAdapter {
+  load?: () => Promise<ScheduleDataset>
+  save: (snapshot: ScheduleDomainSnapshot) => Promise<void>
+  reset: (anchorDate?: Date | string) => Promise<ScheduleDataset>
+}
 
 export interface HistoryEntry {
   shifts: Shift[]
@@ -89,16 +90,23 @@ export interface ScheduleStoreState {
 
 export interface CreateScheduleStoreOptions {
   persist?: boolean
-  storageKey?: string
+  persistence?: SchedulePersistenceAdapter
+  saveDebounceMs?: number
   anchorDate?: Date | string
   initialDataset?: ScheduleDataset
   idGenerator?: () => string
+}
+
+export interface HydrateOptions {
+  silent?: boolean
 }
 
 export interface ScheduleStore {
   getState: () => ScheduleStoreState
   getServerState: () => ScheduleStoreState
   subscribe: (listener: () => void) => () => void
+  hydrate: (dataset: ScheduleDataset, options?: HydrateOptions) => void
+  flushPendingSave: () => Promise<void>
 
   createShift: (input: CreateShiftInput) => Shift
   updateShift: (shiftId: string, patch: UpdateShiftInput) => Shift | null
@@ -156,22 +164,13 @@ function defaultShiftIdGenerator(): string {
   return `shift-${Date.now().toString(36)}-${globalIdCounter}`
 }
 
-function isBrowserStorageAvailable(): boolean {
-  try {
-    return (
-      typeof window !== "undefined" &&
-      typeof window.localStorage !== "undefined" &&
-      window.localStorage !== null
-    )
-  } catch {
-    return false
-  }
-}
-
 function buildStateFromDataset(
   dataset: ScheduleDataset,
   overrides?: Partial<
-    Pick<ScheduleStoreState, "shifts" | "timeOff" | "weekStart" | "locationId" | "filters">
+    Pick<
+      ScheduleStoreState,
+      "shifts" | "timeOff" | "weekStart" | "locationId" | "filters"
+    >
   >,
 ): ScheduleStoreState {
   const defaultLocationId = dataset.locations[0]?.id ?? "all"
@@ -205,7 +204,8 @@ function buildStateFromDataset(
 }
 
 function withHistoryDerived(state: ScheduleStoreState): ScheduleStoreState {
-  const pastTop = state.past.length > 0 ? state.past[state.past.length - 1] : null
+  const pastTop =
+    state.past.length > 0 ? state.past[state.past.length - 1] : null
   const futureTop =
     state.future.length > 0 ? state.future[state.future.length - 1] : null
 
@@ -218,77 +218,28 @@ function withHistoryDerived(state: ScheduleStoreState): ScheduleStoreState {
   }
 }
 
-function readPersistedState(
-  storageKey: string,
-  baseDataset: ScheduleDataset,
-): ScheduleStoreState | null {
-  if (!isBrowserStorageAvailable()) return null
-  try {
-    const raw = window.localStorage.getItem(storageKey)
-    if (!raw) return null
-    const parsedJson: unknown = JSON.parse(raw)
-    const result = PersistedScheduleSchema.safeParse(parsedJson)
-    if (!result.success) {
-      return null
-    }
-    const data = result.data
-    return buildStateFromDataset(baseDataset, {
-      shifts: data.shifts,
-      timeOff: data.timeOff ?? baseDataset.timeOff,
-      weekStart: data.weekStart ?? baseDataset.currentWeekStart,
-      locationId: data.locationId,
-      filters: data.filters,
-    })
-  } catch {
-    return null
-  }
-}
-
-function writePersistedState(
-  storageKey: string,
-  state: ScheduleStoreState,
-): void {
-  if (!isBrowserStorageAvailable()) return
-  try {
-    const payload = {
-      version: 1 as const,
-      shifts: state.shifts,
-      timeOff: state.timeOff,
-      weekStart: state.weekStart,
-      locationId: state.locationId,
-      filters: state.filters,
-    }
-    window.localStorage.setItem(storageKey, JSON.stringify(payload))
-  } catch {
-    // Ignore storage quota or private-mode errors
-  }
-}
-
-function clearPersistedState(storageKey: string): void {
-  if (!isBrowserStorageAvailable()) return
-  try {
-    window.localStorage.removeItem(storageKey)
-  } catch {
-    // Ignore storage errors
-  }
-}
-
 export function createScheduleStore(
   options: CreateScheduleStoreOptions = {},
 ): ScheduleStore {
-  const persist = options.persist ?? true
-  const storageKey = options.storageKey ?? SCHEDULE_STORAGE_KEY
+  const persistence = options.persistence
+  const persist = options.persist ?? Boolean(persistence)
+  const saveDebounceMs = options.saveDebounceMs ?? DEFAULT_SAVE_DEBOUNCE_MS
   const nextId = options.idGenerator ?? defaultShiftIdGenerator
 
   const baseDataset =
     options.initialDataset ?? createSeedData(options.anchorDate)
-  const serverSnapshot = buildStateFromDataset(baseDataset)
-
-  let state: ScheduleStoreState =
-    (persist ? readPersistedState(storageKey, baseDataset) : null) ??
-    serverSnapshot
+  let serverSnapshot = buildStateFromDataset(baseDataset)
+  let state: ScheduleStoreState = serverSnapshot
 
   const listeners = new Set<() => void>()
+
+  // Debounced single-in-flight persistence queue (last write wins)
+  let saveTimer: ReturnType<typeof setTimeout> | null = null
+  let saveInFlight: Promise<void> | null = null
+  let resetInFlight: Promise<void> | null = null
+  let pendingSaveSnapshot: ScheduleDomainSnapshot | null = null
+  let pendingSaveReady = false
+  let mutationGeneration = 0
 
   function emit(): void {
     for (const listener of listeners) {
@@ -296,13 +247,100 @@ export function createScheduleStore(
     }
   }
 
+  function clearPendingSaveTimer(): void {
+    if (saveTimer !== null) {
+      clearTimeout(saveTimer)
+      saveTimer = null
+    }
+  }
+
+  function drainSaveQueue(): void {
+    if (!persist || !persistence) return
+    if (saveInFlight !== null || resetInFlight !== null) return
+    if (!pendingSaveReady || pendingSaveSnapshot === null) return
+
+    const snapshot = pendingSaveSnapshot
+    pendingSaveSnapshot = null
+    pendingSaveReady = false
+
+    const run = Promise.resolve()
+      .then(() => persistence.save(snapshot))
+      .catch(() => {
+        // Ignore transient persistence errors so the UI remains responsive
+      })
+      .finally(() => {
+        if (saveInFlight === run) {
+          saveInFlight = null
+        }
+        if (pendingSaveReady && pendingSaveSnapshot !== null) {
+          drainSaveQueue()
+        }
+      })
+
+    saveInFlight = run
+  }
+
+  function schedulePersist(currentState: ScheduleStoreState): void {
+    if (!persist || !persistence) return
+    pendingSaveSnapshot = {
+      shifts: currentState.shifts,
+      timeOff: currentState.timeOff,
+    }
+    pendingSaveReady = false
+    clearPendingSaveTimer()
+
+    if (saveDebounceMs <= 0) {
+      pendingSaveReady = true
+      drainSaveQueue()
+      return
+    }
+
+    saveTimer = setTimeout(() => {
+      saveTimer = null
+      pendingSaveReady = true
+      drainSaveQueue()
+    }, saveDebounceMs)
+  }
+
+  async function flushPendingSave(): Promise<void> {
+    if (saveTimer !== null) {
+      clearPendingSaveTimer()
+      if (pendingSaveSnapshot !== null) {
+        pendingSaveReady = true
+        drainSaveQueue()
+      }
+    }
+
+    while (
+      saveInFlight !== null ||
+      resetInFlight !== null ||
+      (pendingSaveReady && pendingSaveSnapshot !== null)
+    ) {
+      if (resetInFlight !== null) {
+        await resetInFlight
+      }
+      if (saveInFlight !== null) {
+        await saveInFlight
+      }
+      if (
+        pendingSaveReady &&
+        pendingSaveSnapshot !== null &&
+        saveInFlight === null &&
+        resetInFlight === null
+      ) {
+        drainSaveQueue()
+      }
+    }
+  }
+
   function updateState(
     nextState: ScheduleStoreState,
-    shouldPersist: boolean = true,
+    shouldPersist: boolean = false,
   ): void {
     state = withHistoryDerived(nextState)
-    if (persist && shouldPersist) {
-      writePersistedState(storageKey, state)
+    if (shouldPersist) {
+      mutationGeneration += 1
+      schedulePersist(state)
     }
     emit()
   }
@@ -314,13 +352,16 @@ export function createScheduleStore(
       timestamp: Date.now(),
     }
     const nextPast = [...state.past, entry].slice(-MAX_HISTORY_SIZE)
-    updateState({
-      ...state,
-      shifts: nextShifts,
-      past: nextPast,
-      future: [],
-      lastActionLabel: label,
-    })
+    updateState(
+      {
+        ...state,
+        shifts: nextShifts,
+        past: nextPast,
+        future: [],
+        lastActionLabel: label,
+      },
+      true,
+    )
   }
 
   function employeeName(employeeId: string | null): string {
@@ -337,6 +378,23 @@ export function createScheduleStore(
         listeners.delete(listener)
       }
     },
+
+    hydrate: (dataset, hydrateOptions) => {
+      clearPendingSaveTimer()
+      pendingSaveSnapshot = null
+      pendingSaveReady = false
+      mutationGeneration += 1
+
+      const hydrated = buildStateFromDataset(dataset)
+      serverSnapshot = hydrated
+      state = hydrated
+
+      if (!hydrateOptions?.silent) {
+        emit()
+      }
+    },
+
+    flushPendingSave,
 
     createShift: (input) => {
       const parsed = CreateShiftInputSchema.parse(input)
@@ -487,38 +545,50 @@ export function createScheduleStore(
         ...state.filters,
         ...patch,
       })
-      updateState({
-        ...state,
-        filters: nextFilters,
-      })
+      updateState(
+        {
+          ...state,
+          filters: nextFilters,
+        },
+        false,
+      )
     },
 
     resetFilters: () => {
-      updateState({
-        ...state,
-        filters: { ...DEFAULT_SCHEDULE_FILTERS },
-      })
+      updateState(
+        {
+          ...state,
+          filters: { ...DEFAULT_SCHEDULE_FILTERS },
+        },
+        false,
+      )
     },
 
     setWeekStart: (weekStart) => {
       const normalized = getWeekStart(weekStart)
       if (normalized === state.weekStart) return
-      updateState({
-        ...state,
-        weekStart: normalized,
-      })
+      updateState(
+        {
+          ...state,
+          weekStart: normalized,
+        },
+        false,
+      )
     },
 
     navigateWeek: (direction) => {
       const nextWeekStart =
         direction === "today"
-          ? getWeekStart(options.anchorDate ?? new Date())
+          ? getWeekStart(options.anchorDate ?? serverSnapshot.weekStart)
           : shiftWeek(state.weekStart, direction === "next" ? 1 : -1)
       if (nextWeekStart !== state.weekStart) {
-        updateState({
-          ...state,
-          weekStart: nextWeekStart,
-        })
+        updateState(
+          {
+            ...state,
+            weekStart: nextWeekStart,
+          },
+          false,
+        )
       }
       return nextWeekStart
     },
@@ -527,10 +597,13 @@ export function createScheduleStore(
       const isValid =
         locationId === "all" || state.locations.some((l) => l.id === locationId)
       if (!isValid || locationId === state.locationId) return
-      updateState({
-        ...state,
-        locationId,
-      })
+      updateState(
+        {
+          ...state,
+          locationId,
+        },
+        false,
+      )
     },
 
     copyPreviousWeek: (copyOptions) => {
@@ -607,13 +680,16 @@ export function createScheduleStore(
       }
       const nextFuture = [...state.future, redoEntry].slice(-MAX_HISTORY_SIZE)
 
-      updateState({
-        ...state,
-        shifts: previous.shifts,
-        past: nextPast,
-        future: nextFuture,
-        lastActionLabel: `Undid: ${previous.label}`,
-      })
+      updateState(
+        {
+          ...state,
+          shifts: previous.shifts,
+          past: nextPast,
+          future: nextFuture,
+          lastActionLabel: `Undid: ${previous.label}`,
+        },
+        true,
+      )
 
       return { ok: true, label: previous.label }
     },
@@ -632,29 +708,72 @@ export function createScheduleStore(
       }
       const nextPast = [...state.past, undoEntry].slice(-MAX_HISTORY_SIZE)
 
-      updateState({
-        ...state,
-        shifts: nextEntry.shifts,
-        past: nextPast,
-        future: nextFuture,
-        lastActionLabel: `Redid: ${nextEntry.label}`,
-      })
+      updateState(
+        {
+          ...state,
+          shifts: nextEntry.shifts,
+          past: nextPast,
+          future: nextFuture,
+          lastActionLabel: `Redid: ${nextEntry.label}`,
+        },
+        true,
+      )
 
       return { ok: true, label: nextEntry.label }
     },
 
     resetDemoData: (anchorDate) => {
-      if (persist) {
-        clearPersistedState(storageKey)
-      }
-      const freshDataset = createSeedData(anchorDate ?? options.anchorDate)
+      clearPendingSaveTimer()
+      pendingSaveSnapshot = null
+      pendingSaveReady = false
+      mutationGeneration += 1
+      const resetGen = mutationGeneration
+
+      const effectiveAnchor = anchorDate ?? options.anchorDate
+      const optimisticDataset = createSeedData(effectiveAnchor)
+      const optimisticState = buildStateFromDataset(optimisticDataset)
+      serverSnapshot = optimisticState
       updateState(
         {
-          ...buildStateFromDataset(freshDataset),
+          ...optimisticState,
           lastActionLabel: "Reset demo schedule data",
         },
-        true,
+        false,
       )
+
+      if (persist && persistence) {
+        const previousWork = Promise.all([
+          saveInFlight?.catch(() => {}) ?? Promise.resolve(),
+          resetInFlight?.catch(() => {}) ?? Promise.resolve(),
+        ])
+
+        const run = previousWork
+          .then(() => persistence.reset(effectiveAnchor))
+          .then((serverDataset) => {
+            if (mutationGeneration === resetGen) {
+              const authoritative = buildStateFromDataset(serverDataset)
+              serverSnapshot = authoritative
+              state = withHistoryDerived({
+                ...authoritative,
+                lastActionLabel: "Reset demo schedule data",
+              })
+              emit()
+            }
+          })
+          .catch(() => {
+            // Keep optimistic seed state if server reset fails transiently
+          })
+          .finally(() => {
+            if (resetInFlight === run) {
+              resetInFlight = null
+            }
+            if (pendingSaveReady && pendingSaveSnapshot !== null) {
+              drainSaveQueue()
+            }
+          })
+
+        resetInFlight = run
+      }
     },
   }
 
@@ -662,7 +781,9 @@ export function createScheduleStore(
 }
 
 // Singleton store instance shared by React UI components and WebMCP tools
-export const scheduleStore: ScheduleStore = createScheduleStore()
+export const scheduleStore: ScheduleStore = createScheduleStore({
+  persistence: createServerSchedulePersistence(MAIN_DATASET_ID),
+})
 
 /**
  * React hook backed by `useSyncExternalStore` (SSR-safe).
