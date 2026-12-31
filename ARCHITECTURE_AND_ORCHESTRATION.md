@@ -39,7 +39,7 @@ An ambitious, high-craft **weekly shift scheduling app** for small business owne
 | Persistence (v1) | In-memory + `localStorage` + TanStack Start server functions (JSON file or SQLite-ready repo layer) | Fast zero-infra boot in any Boat sandbox; clean repository interface for future DB |
 | Testing | **Vitest** + Testing Library + TypeScript strict mode (`tsc --noEmit`) | Fast deterministic verification inside every Boat sandbox |
 
-*(Later comparison repo `web-no-webmcp` will use **TanStack Start + Material UI (MUI)** with identical features and seed data, without WebMCP.)*
+*(Benchmark baseline: the `/baseline` route in this same app renders the identical UI, features, and seed data with WebMCP fully removed, so WebMCP is the only variable. This replaces the earlier plan for a separate `web-no-webmcp` repo built with MUI.)*
 
 ---
 
@@ -193,3 +193,18 @@ Each GitHub Issue acts as a self-contained **Handoff Packet**:
     2. Drag-and-drop, filtering, week switching, shift drawer, and undo/redo work end-to-end
     3. `document.modelContext` / WebMCP tools execute cleanly from the browser context
 - **Verification:** All unit + E2E tests pass, live Boat preview URL loads cleanly, screenshots audited against `DESIGN.md`.
+
+> **Note:** GitHub issue numbers differ from the headings above. Actual mapping: Grid/DnD = `#5`, Shell/Filters/KPIs = `#6`, WebMCP = `#7`, Drawer/Actions = `#3`, Integration/QA = `#4`.
+
+---
+
+### Wave 4 — Benchmark Baseline Route (Sequential)
+
+#### Issue #15: `/baseline` Route — Same UI, WebMCP Removed
+- **Dependencies:** `#1`–`#7` (all merged)
+- **Owned Files:** `src/components/workspace/**`, `src/routes/index.tsx`, `src/routes/baseline.tsx`, `src/routeTree.gen.ts` (regenerated), `tests/e2e/baseline-isolation.test.tsx`, `README.md`
+- **Scope:**
+  - Move the workspace body into `src/components/workspace/ScheduleWorkspace.tsx`, which imports nothing from `@/components/webmcp` or `@/lib/webmcp` and takes an optional `overlay` slot.
+  - `/` keeps `ShiftStudioWorkspace` = `WebMcpProvider` + `ScheduleWorkspace` + `WebMcpInspector` overlay (behavior unchanged).
+  - `/baseline` renders `ScheduleWorkspace` with its own store (`storageKey: "roast-hearth-schedule-baseline-v1"`), the same URL search params, and a meta description that does not mention WebMCP.
+- **Verification:** Existing tests pass unchanged; new isolation tests prove `/baseline` shows no WebMCP pill and registers 0 tools; live headless Chrome check of both routes; `pnpm typecheck && pnpm test && pnpm build`.
