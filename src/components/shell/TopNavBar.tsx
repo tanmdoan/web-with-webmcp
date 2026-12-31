@@ -224,13 +224,13 @@ export function TopNavBar({
             <SelectTrigger
               size="sm"
               aria-label="Select location"
-              className="h-8 max-w-[200px] rounded-lg border-border bg-background px-2.5 text-xs font-semibold text-foreground hover:bg-surface-subtle focus-visible:border-primary focus-visible:ring-primary/40"
+              className="h-8 max-w-[148px] rounded-lg border-border bg-background px-2 text-xs font-semibold text-foreground hover:bg-surface-subtle focus-visible:border-primary focus-visible:ring-primary/40 xl:max-w-[200px] xl:px-2.5"
             >
               <MapPin
                 className="size-3.5 shrink-0 text-primary"
                 aria-hidden="true"
               />
-              <SelectValue placeholder="Location">
+              <SelectValue placeholder="Location" className="truncate">
                 {selectedLocationName}
               </SelectValue>
             </SelectTrigger>

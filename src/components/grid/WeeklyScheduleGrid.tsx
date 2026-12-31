@@ -612,7 +612,7 @@ export function DailyLaborFooter({
     <div
       data-slot="daily-labor-footer"
       data-testid="daily-labor-footer"
-      className="sticky bottom-0 z-20 grid grid-cols-[220px_repeat(7,minmax(120px,1fr))] border-t-2 border-[#e5d8f6] bg-[#faf9fa]"
+      className="sticky bottom-0 z-20 grid grid-cols-[220px_repeat(7,minmax(148px,1fr))] border-t-2 border-[#e5d8f6] bg-[#faf9fa]"
     >
       {/* Left Rail Weekly Totals */}
       <div className="sticky left-0 z-30 flex flex-col justify-center gap-0.5 border-r border-[#e5d8f6] bg-[#faf9fa] px-3.5 py-2.5">
@@ -766,6 +766,7 @@ export function WeeklyScheduleGrid({
   onDropComplete,
   className,
 }: WeeklyScheduleGridProps) {
+  const dndContextId = React.useId()
   const effectiveAllShifts = allShifts ?? shifts
   const effectiveAllEmployees = allEmployees ?? employees
   const resolvedToday = todayDate ?? getLocalTodayIsoDate()
@@ -1038,6 +1039,7 @@ export function WeeklyScheduleGrid({
 
   return (
     <DndContext
+      id={dndContextId}
       sensors={sensors}
       collisionDetection={scheduleCollisionDetection}
       accessibility={{ announcements }}
@@ -1051,15 +1053,15 @@ export function WeeklyScheduleGrid({
         data-testid="weekly-schedule-grid"
         data-density={density}
         className={cn(
-          "relative w-full overflow-x-auto rounded-xl border border-[#e5d8f6] bg-[#fffefe]",
+          "relative isolate w-full overflow-x-auto rounded-xl border border-[#e5d8f6] bg-[#fffefe]",
           className,
         )}
       >
-        <div className="min-w-[1060px]">
+        <div className="min-w-[1256px]">
           {/* Row 1: Sticky Day Headers */}
           <div
             data-slot="grid-day-headers"
-            className="sticky top-0 z-30 grid grid-cols-[220px_repeat(7,minmax(120px,1fr))] border-b border-[#e5d8f6] bg-[#fffefe]"
+            className="sticky top-0 z-30 grid grid-cols-[220px_repeat(7,minmax(148px,1fr))] border-b border-[#e5d8f6] bg-[#fffefe]"
           >
             {/* Top-left Corner */}
             <div className="sticky left-0 z-40 flex flex-col justify-center border-r border-[#e5d8f6] bg-[#faf9fa] px-3.5 py-2.5">
@@ -1133,7 +1135,7 @@ export function WeeklyScheduleGrid({
           <div
             data-slot="open-shifts-lane"
             data-testid="open-shifts-lane"
-            className="grid grid-cols-[220px_repeat(7,minmax(120px,1fr))]"
+            className="grid grid-cols-[220px_repeat(7,minmax(148px,1fr))]"
           >
             {/* Open Shifts Lane Rail Header */}
             <div className="sticky left-0 z-20 flex flex-col justify-center gap-1 border-r border-b border-[#e5d8f6] bg-[#faf9fa] px-3.5 py-2.5">
@@ -1210,7 +1212,7 @@ export function WeeklyScheduleGrid({
                   key={employee.id}
                   data-slot="employee-row"
                   data-testid={`employee-row-${employee.id}`}
-                  className="grid grid-cols-[220px_repeat(7,minmax(120px,1fr))]"
+                  className="grid grid-cols-[220px_repeat(7,minmax(148px,1fr))]"
                 >
                   <EmployeeRailCell
                     employee={employee}

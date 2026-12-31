@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
-import { HomebaseShellPlaceholder } from "@/routes/index"
+import { ShiftStudioWorkspace } from "@/routes/index"
 
 describe("Wave 0 foundation smoke suite", () => {
   it("merges Tailwind classes cleanly via cn utility", () => {
@@ -47,15 +47,17 @@ describe("Wave 0 foundation smoke suite", () => {
     expect(screen.getByRole("separator")).toBeInTheDocument()
   })
 
-  it("renders the Homebase placeholder shell with theme tokens", () => {
-    render(<HomebaseShellPlaceholder />)
+  it("renders the assembled Homebase Shift Studio workspace with role filter chips", () => {
+    render(<ShiftStudioWorkspace />)
 
-    expect(screen.getByText("Homebase Shift Studio")).toBeInTheDocument()
-    expect(screen.getByText("312.5h")).toBeInTheDocument()
-    expect(screen.getByText("Barista")).toBeInTheDocument()
-    expect(screen.getByText("Kitchen")).toBeInTheDocument()
-    expect(screen.getByText("Front Desk")).toBeInTheDocument()
-    expect(screen.getByText("Manager")).toBeInTheDocument()
+    expect(screen.getByText("Roast & Hearth")).toBeInTheDocument()
+    expect(screen.getByTestId("kpi-scheduled-hours")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Barista" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Kitchen" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Front Desk" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Manager" })).toBeInTheDocument()
   })
 
   it("validates runtime schemas with zod", () => {
