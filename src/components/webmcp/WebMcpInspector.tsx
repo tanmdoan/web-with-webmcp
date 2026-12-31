@@ -1,4 +1,4 @@
-import * as React from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   Activity,
   Check,
@@ -133,7 +133,7 @@ export function WebMcpInspector({
   const snapshot = useWebMcpState()
   const activeStore = propStore ?? providerCtx?.store ?? scheduleStore
 
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
   const isOpen =
     controlledOpen !== undefined
       ? controlledOpen
@@ -141,7 +141,7 @@ export function WebMcpInspector({
         ? providerCtx.isInspectorOpen
         : uncontrolledOpen
 
-  const setOpen = React.useCallback(
+  const setOpen = useCallback(
     (next: boolean) => {
       if (onOpenChange) {
         onOpenChange(next)
@@ -157,12 +157,12 @@ export function WebMcpInspector({
     [controlledOpen, onOpenChange, providerCtx],
   )
 
-  const toggleOpen = React.useCallback(() => {
+  const toggleOpen = useCallback(() => {
     setOpen(!isOpen)
   }, [isOpen, setOpen])
 
   // Global Cmd/Ctrl+Shift+M keyboard shortcut
-  React.useEffect(() => {
+  useEffect(() => {
     if (!enableShortcut) return
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -180,30 +180,30 @@ export function WebMcpInspector({
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [enableShortcut, toggleOpen])
 
-  const [activeTab, setActiveTab] = React.useState<InspectorTab>(defaultTab)
-  const [searchQuery, setSearchQuery] = React.useState("")
-  const [sourceFilter, setSourceFilter] = React.useState<
+  const [activeTab, setActiveTab] = useState<InspectorTab>(defaultTab)
+  const [searchQuery, setSearchQuery] = useState("")
+  const [sourceFilter, setSourceFilter] = useState<
     "all" | "domain" | "ui-sdk"
   >("all")
-  const [expandedSchemas, setExpandedSchemas] = React.useState<
+  const [expandedSchemas, setExpandedSchemas] = useState<
     Record<string, boolean>
   >({})
-  const [expandedTraces, setExpandedTraces] = React.useState<
+  const [expandedTraces, setExpandedTraces] = useState<
     Record<string, boolean>
   >({})
 
   // Runner tab state
-  const [selectedToolName, setSelectedToolName] = React.useState<string>("")
-  const [argsJson, setArgsJson] = React.useState<string>("{}")
-  const [jsonParseError, setJsonParseError] = React.useState<string | null>(
+  const [selectedToolName, setSelectedToolName] = useState<string>("")
+  const [argsJson, setArgsJson] = useState<string>("{}")
+  const [jsonParseError, setJsonParseError] = useState<string | null>(
     null,
   )
-  const [isRunning, setIsRunning] = React.useState(false)
-  const [runOutcome, setRunOutcome] = React.useState<RunOutcome | null>(null)
-  const [copiedOutput, setCopiedOutput] = React.useState(false)
+  const [isRunning, setIsRunning] = useState(false)
+  const [runOutcome, setRunOutcome] = useState<RunOutcome | null>(null)
+  const [copiedOutput, setCopiedOutput] = useState(false)
 
   // Keep selectedToolName synchronized with available tools
-  React.useEffect(() => {
+  useEffect(() => {
     if (snapshot.tools.length === 0) return
     const exists = snapshot.tools.some((t) => t.name === selectedToolName)
     if (!exists) {
@@ -219,7 +219,7 @@ export function WebMcpInspector({
   const domainCount = snapshot.tools.filter((t) => t.source === "domain").length
   const uiSdkCount = snapshot.tools.filter((t) => t.source === "ui-sdk").length
 
-  const filteredTools = React.useMemo(() => {
+  const filteredTools = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return snapshot.tools.filter((tool) => {
       if (sourceFilter !== "all" && tool.source !== sourceFilter) {
@@ -233,7 +233,7 @@ export function WebMcpInspector({
     })
   }, [snapshot.tools, searchQuery, sourceFilter])
 
-  const selectedTool: RegisteredWebMcpTool | undefined = React.useMemo(
+  const selectedTool: RegisteredWebMcpTool | undefined = useMemo(
     () => snapshot.tools.find((t) => t.name === selectedToolName),
     [snapshot.tools, selectedToolName],
   )

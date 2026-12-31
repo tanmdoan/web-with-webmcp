@@ -1,4 +1,4 @@
-import * as React from "react"
+import { useMemo, useState } from "react"
 import {
   AlertCircle,
   AlertTriangle,
@@ -144,9 +144,9 @@ export function ConflictInspectorDrawer({
   className,
 }: ConflictInspectorDrawerProps) {
   const [severityFilter, setSeverityFilter] =
-    React.useState<ConflictSeverityFilter>("all")
+    useState<ConflictSeverityFilter>("all")
 
-  const shiftMap = React.useMemo(() => {
+  const shiftMap = useMemo(() => {
     const map = new Map<string, Shift>()
     for (const shift of shifts) {
       map.set(shift.id, shift)
@@ -154,7 +154,7 @@ export function ConflictInspectorDrawer({
     return map
   }, [shifts])
 
-  const employeeMap = React.useMemo(() => {
+  const employeeMap = useMemo(() => {
     const map = new Map<string, Employee>()
     for (const emp of employees) {
       map.set(emp.id, emp)
@@ -162,11 +162,11 @@ export function ConflictInspectorDrawer({
     return map
   }, [employees])
 
-  const hardConflicts = React.useMemo(
+  const hardConflicts = useMemo(
     () => conflicts.filter((c) => c.severity === "error"),
     [conflicts],
   )
-  const warnings = React.useMemo(
+  const warnings = useMemo(
     () => conflicts.filter((c) => c.severity === "warning"),
     [conflicts],
   )

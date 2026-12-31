@@ -1,6 +1,6 @@
 "use client"
 
-import * as React from "react"
+import type { ComponentProps, ReactNode } from "react"
 import * as DialogPrimitive from "@ui-sdk/react/dialog"
 import { cn } from "cn"
 
@@ -9,26 +9,26 @@ import { XIcon } from "lucide-react"
 
 function Dialog({
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Dialog>) {
+}: ComponentProps<typeof DialogPrimitive.Dialog>) {
   return <DialogPrimitive.Dialog {...props} />
 }
 
 function DialogTrigger({
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.DialogTrigger>) {
+}: ComponentProps<typeof DialogPrimitive.DialogTrigger>) {
   return <DialogPrimitive.DialogTrigger {...props} />
 }
 
 function DialogClose({
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.DialogClose>) {
+}: ComponentProps<typeof DialogPrimitive.DialogClose>) {
   return <DialogPrimitive.DialogClose {...props} />
 }
 
 function DialogOverlay({
   className,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.DialogBackdrop>) {
+}: ComponentProps<typeof DialogPrimitive.DialogBackdrop>) {
   return (
     <DialogPrimitive.DialogBackdrop
       className={cn(
@@ -46,10 +46,10 @@ function DialogContent({
   showCloseButton = true,
   ...props
 }: Omit<
-  React.ComponentProps<typeof DialogPrimitive.DialogContent>,
+  ComponentProps<typeof DialogPrimitive.DialogContent>,
   "children"
 > & {
-  children?: React.ReactNode
+  children?: ReactNode
   showCloseButton?: boolean
 }) {
   return (
@@ -83,7 +83,7 @@ function DialogContent({
   )
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+function DialogHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
@@ -98,7 +98,7 @@ function DialogFooter({
   showCloseButton = false,
   children,
   ...props
-}: React.ComponentProps<"div"> & {
+}: ComponentProps<"div"> & {
   showCloseButton?: boolean
 }) {
   return (
@@ -123,7 +123,7 @@ function DialogFooter({
 function DialogTitle({
   className,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.DialogTitle>) {
+}: ComponentProps<typeof DialogPrimitive.DialogTitle>) {
   return (
     <DialogPrimitive.DialogTitle
       className={cn(
@@ -138,7 +138,7 @@ function DialogTitle({
 function DialogDescription({
   className,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.DialogDescription>) {
+}: ComponentProps<typeof DialogPrimitive.DialogDescription>) {
   return (
     <DialogPrimitive.DialogDescription
       className={cn(

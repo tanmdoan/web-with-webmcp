@@ -1,4 +1,13 @@
-import * as React from "react"
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
 import {
   createAgent,
   registerTools,
@@ -125,10 +134,10 @@ export interface WebMcpContextValue {
   ) => Promise<unknown>
 }
 
-const WebMcpContext = React.createContext<WebMcpContextValue | null>(null)
+const WebMcpContext = createContext<WebMcpContextValue | null>(null)
 
 export interface WebMcpProviderProps {
-  children: React.ReactNode
+  children: ReactNode
   /** Schedule store instance to bind domain WebMCP tools to (defaults to singleton `scheduleStore`). */
   store?: ScheduleStore
   /** Override the `@ui-sdk/react/agent` `allow` policy completely. */
@@ -162,33 +171,33 @@ export function WebMcpProvider({
   defaultInspectorOpen = false,
 }: WebMcpProviderProps) {
   const snapshot = useWebMcpState()
-  const [isInspectorOpen, setInspectorOpen] = React.useState(
+  const [isInspectorOpen, setInspectorOpen] = useState(
     defaultInspectorOpen,
   )
 
-  const guardRef = React.useRef<AgentAllowGuard>(
+  const guardRef = useRef<AgentAllowGuard>(
     allowAgentAction ?? createDefaultAgentAllowGuard({ onConfirmAction }),
   )
 
-  React.useEffect(() => {
+  useEffect(() => {
     guardRef.current =
       allowAgentAction ?? createDefaultAgentAllowGuard({ onConfirmAction })
   }, [allowAgentAction, onConfirmAction])
 
-  const stableAllow = React.useCallback<AgentAllowGuard>(
+  const stableAllow = useCallback<AgentAllowGuard>(
     (step, context) => guardRef.current(step, context),
     [],
   )
 
   // Initialize agent synchronously on client so it observes UI SDK components as they mount
-  const [agent] = React.useState<UiSdkAgent | null>(() => {
+  const [agent] = useState<UiSdkAgent | null>(() => {
     if (!enableUiSdkAgent || typeof document === "undefined") {
       return null
     }
     return createAgent({ allow: stableAllow })
   })
 
-  React.useEffect(() => {
+  useEffect(() => {
     ensureModelContext({ maxTraces })
 
     const cleanups: Array<() => void> = []
@@ -210,11 +219,11 @@ export function WebMcpProvider({
     }
   }, [agent, enableUiSdkAgent, enableDomainTools, maxTraces, stableAllow, store])
 
-  const toggleInspector = React.useCallback(() => {
+  const toggleInspector = useCallback(() => {
     setInspectorOpen((prev) => !prev)
   }, [])
 
-  const contextValue = React.useMemo<WebMcpContextValue>(
+  const contextValue = useMemo<WebMcpContextValue>(
     () => ({
       agent,
       store,
@@ -242,7 +251,7 @@ export function WebMcpProvider({
  * Access the active WebMCP context inside `<WebMcpProvider>`.
  */
 export function useWebMcp(): WebMcpContextValue {
-  const ctx = React.useContext(WebMcpContext)
+  const ctx = useContext(WebMcpContext)
   if (!ctx) {
     throw new Error("useWebMcp must be used within a <WebMcpProvider>.")
   }
@@ -253,5 +262,5 @@ export function useWebMcp(): WebMcpContextValue {
  * Safe variant of `useWebMcp` that returns `null` when rendered outside `<WebMcpProvider>`.
  */
 export function useOptionalWebMcp(): WebMcpContextValue | null {
-  return React.useContext(WebMcpContext)
+  return useContext(WebMcpContext)
 }

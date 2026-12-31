@@ -1,4 +1,4 @@
-import * as React from "react"
+import { useCallback, useMemo, useState } from "react"
 import {
   AlertCircle,
   AlertTriangle,
@@ -176,15 +176,15 @@ export function WeekBulkActions({
   onOpenConflictInspector,
   className,
 }: WeekBulkActionsProps) {
-  const [menuOpen, setMenuOpen] = React.useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [internalDialog, setInternalDialog] =
-    React.useState<BulkActionDialogKind>(null)
-  const [skipPtoConflicts, setSkipPtoConflicts] = React.useState(true)
+    useState<BulkActionDialogKind>(null)
+  const [skipPtoConflicts, setSkipPtoConflicts] = useState(true)
 
   const activeDialog =
     controlledDialog !== undefined ? controlledDialog : internalDialog
 
-  const setActiveDialog = React.useCallback(
+  const setActiveDialog = useCallback(
     (next: BulkActionDialogKind) => {
       if (controlledDialog === undefined) {
         setInternalDialog(next)
@@ -203,7 +203,7 @@ export function WeekBulkActions({
     setActiveDialog(null)
   }
 
-  const metrics = React.useMemo(
+  const metrics = useMemo(
     () =>
       providedMetrics ??
       computeWeekMetrics(
@@ -217,13 +217,13 @@ export function WeekBulkActions({
     [providedMetrics, shifts, employees, locations, timeOff, weekStart, locationId],
   )
 
-  const previousWeekStart = React.useMemo(
+  const previousWeekStart = useMemo(
     () => shiftWeek(weekStart, -1),
     [weekStart],
   )
 
   // Live preview for Copy Previous Week dialog
-  const copyPreview = React.useMemo(() => {
+  const copyPreview = useMemo(() => {
     if (activeDialog !== "copy-previous-week") return null
     return runCopyPreviousWeekPreview(shifts, timeOff, weekStart, {
       locationId,
@@ -232,7 +232,7 @@ export function WeekBulkActions({
   }, [activeDialog, shifts, timeOff, weekStart, locationId, skipPtoConflicts])
 
   // Count how many source shifts collide with approved PTO in the target week (even when checkbox is off)
-  const ptoCollisionCount = React.useMemo(() => {
+  const ptoCollisionCount = useMemo(() => {
     if (activeDialog !== "copy-previous-week") return 0
     const normalizedPrev = getWeekStart(previousWeekStart)
     const isAll = !locationId || locationId === "all"
@@ -250,13 +250,13 @@ export function WeekBulkActions({
   }, [activeDialog, shifts, timeOff, previousWeekStart, locationId])
 
   // Live preview for Auto-Fill Open Shifts dialog
-  const autoFillPreview = React.useMemo(() => {
+  const autoFillPreview = useMemo(() => {
     if (activeDialog !== "auto-fill") return null
     return runAutoFillPreview(shifts, employees, timeOff, weekStart, locationId)
   }, [activeDialog, shifts, employees, timeOff, weekStart, locationId])
 
   // Current-week hard conflicts for Publish confirmation warning
-  const publishHardConflicts = React.useMemo(() => {
+  const publishHardConflicts = useMemo(() => {
     if (activeDialog !== "publish") return []
     const normalizedWeek = getWeekStart(weekStart)
     const isAll = !locationId || locationId === "all"
@@ -277,7 +277,7 @@ export function WeekBulkActions({
     )
   }, [activeDialog, shifts, employees, timeOff, weekStart, locationId])
 
-  const locationLabel = React.useMemo(() => {
+  const locationLabel = useMemo(() => {
     if (locationId === "all") return "All Locations"
     return locations.find((l) => l.id === locationId)?.name ?? locationId
   }, [locationId, locations])

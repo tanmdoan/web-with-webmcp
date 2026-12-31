@@ -1,4 +1,4 @@
-import * as React from "react"
+import type { ComponentProps } from "react"
 import { Input as InputPrimitive } from "@ui-sdk/react/input"
 import { cn } from "cn"
 
@@ -6,7 +6,7 @@ function Input({
   className,
   type,
   ...props
-}: React.ComponentProps<typeof InputPrimitive>) {
+}: ComponentProps<typeof InputPrimitive>) {
   return (
     <InputPrimitive
       type={type}

@@ -1,4 +1,4 @@
-import * as React from "react"
+import type { ComponentProps } from "react"
 import {
   PopoverContent as PopoverContentPrimitive,
   PopoverDescription as PopoverDescriptionPrimitive,
@@ -8,13 +8,13 @@ import {
 } from "@ui-sdk/react/popover"
 import { cn } from "cn"
 
-function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive>) {
+function Popover({ ...props }: ComponentProps<typeof PopoverPrimitive>) {
   return <PopoverPrimitive {...props} />
 }
 
 function PopoverTrigger({
   ...props
-}: React.ComponentProps<typeof PopoverTriggerPrimitive>) {
+}: ComponentProps<typeof PopoverTriggerPrimitive>) {
   return <PopoverTriggerPrimitive {...props} />
 }
 
@@ -25,7 +25,7 @@ function PopoverContent({
   side = "bottom",
   sideOffset = 4,
   ...props
-}: React.ComponentProps<typeof PopoverContentPrimitive>) {
+}: ComponentProps<typeof PopoverContentPrimitive>) {
   return (
     <PopoverContentPrimitive
       align={align}
@@ -41,7 +41,7 @@ function PopoverContent({
   )
 }
 
-function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
+function PopoverHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="popover-header"
@@ -54,7 +54,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
 function PopoverTitle({
   className,
   ...props
-}: React.ComponentProps<typeof PopoverTitlePrimitive>) {
+}: ComponentProps<typeof PopoverTitlePrimitive>) {
   return (
     <PopoverTitlePrimitive
       className={cn("font-medium", className)}
@@ -66,7 +66,7 @@ function PopoverTitle({
 function PopoverDescription({
   className,
   ...props
-}: React.ComponentProps<typeof PopoverDescriptionPrimitive>) {
+}: ComponentProps<typeof PopoverDescriptionPrimitive>) {
   return (
     <PopoverDescriptionPrimitive
       className={cn("text-muted-foreground", className)}

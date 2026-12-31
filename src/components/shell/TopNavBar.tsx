@@ -1,4 +1,4 @@
-import * as React from "react"
+import { useEffect, useMemo, type ReactNode } from "react"
 import {
   CheckCircle2,
   ChevronLeft,
@@ -71,7 +71,7 @@ export interface TopNavBarProps {
   /** Optional disabled override for the Publish button. */
   publishDisabled?: boolean
   /** Optional right-hand slot (e.g., Bulk Actions menu). */
-  actionsSlot?: React.ReactNode
+  actionsSlot?: ReactNode
   className?: string
 }
 
@@ -116,7 +116,7 @@ export function TopNavBar({
   actionsSlot,
   className,
 }: TopNavBarProps) {
-  React.useEffect(() => {
+  useEffect(() => {
     if (!enableKeyboardShortcuts) {
       return
     }
@@ -152,12 +152,12 @@ export function TopNavBar({
     }
   }, [enableKeyboardShortcuts, onNavigateWeek])
 
-  const formattedRange = React.useMemo(
+  const formattedRange = useMemo(
     () => weekRangeLabel ?? formatWeekRange(weekStart),
     [weekRangeLabel, weekStart],
   )
 
-  const selectedLocationName = React.useMemo(() => {
+  const selectedLocationName = useMemo(() => {
     if (locationId === "all") {
       return "All Locations"
     }

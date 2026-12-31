@@ -1,17 +1,17 @@
-import * as React from "react"
+import type { ComponentProps, ReactNode } from "react"
 import * as TooltipPrimitive from "@ui-sdk/react/tooltip"
 import { cn } from "cn"
 
 function Tooltip({
   delay = 0,
   ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Tooltip>) {
+}: ComponentProps<typeof TooltipPrimitive.Tooltip>) {
   return <TooltipPrimitive.Tooltip delay={delay} {...props} />
 }
 
 function TooltipTrigger({
   ...props
-}: React.ComponentProps<typeof TooltipPrimitive.TooltipTrigger>) {
+}: ComponentProps<typeof TooltipPrimitive.TooltipTrigger>) {
   return <TooltipPrimitive.TooltipTrigger {...props} />
 }
 
@@ -24,10 +24,10 @@ function TooltipContent({
   children,
   ...props
 }: Omit<
-  React.ComponentProps<typeof TooltipPrimitive.TooltipContent>,
+  ComponentProps<typeof TooltipPrimitive.TooltipContent>,
   "children"
 > & {
-  children?: React.ReactNode
+  children?: ReactNode
 }) {
   return (
     <TooltipPrimitive.TooltipContent

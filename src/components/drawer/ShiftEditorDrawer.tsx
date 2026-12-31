@@ -1,4 +1,10 @@
-import * as React from "react"
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react"
 import {
   AlertCircle,
   AlertTriangle,
@@ -351,7 +357,7 @@ export function ShiftEditorDrawer({
 }: ShiftEditorDrawerProps) {
   const isEditMode = shift !== null && shift !== undefined
 
-  const [draft, setDraft] = React.useState<ShiftEditorDraft>(() =>
+  const [draft, setDraft] = useState<ShiftEditorDraft>(() =>
     buildInitialDraft(
       shift,
       initialValues,
@@ -361,10 +367,10 @@ export function ShiftEditorDrawer({
       employees,
     ),
   )
-  const [hasSubmitted, setHasSubmitted] = React.useState(false)
+  const [hasSubmitted, setHasSubmitted] = useState(false)
 
   // Build a stable primitive key so form state resets only when opening or targeting a different shift/draft
-  const formResetKey = React.useMemo(
+  const formResetKey = useMemo(
     () =>
       JSON.stringify([
         open,
@@ -416,8 +422,8 @@ export function ShiftEditorDrawer({
     ],
   )
 
-  const prevResetKeyRef = React.useRef(formResetKey)
-  React.useEffect(() => {
+  const prevResetKeyRef = useRef(formResetKey)
+  useEffect(() => {
     if (!open || prevResetKeyRef.current === formResetKey) return
     prevResetKeyRef.current = formResetKey
     setDraft(
@@ -433,10 +439,10 @@ export function ShiftEditorDrawer({
     setHasSubmitted(false)
   }, [formResetKey, open]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const errors = React.useMemo(() => validateShiftDraft(draft), [draft])
+  const errors = useMemo(() => validateShiftDraft(draft), [draft])
   const isFormValid = Object.keys(errors).length === 0
 
-  const selectedEmployee = React.useMemo(
+  const selectedEmployee = useMemo(
     () =>
       draft.employeeId
         ? (employees.find((emp) => emp.id === draft.employeeId) ?? null)
@@ -444,23 +450,23 @@ export function ShiftEditorDrawer({
     [draft.employeeId, employees],
   )
 
-  const selectedLocationName = React.useMemo(() => {
+  const selectedLocationName = useMemo(() => {
     return (
       locations.find((loc) => loc.id === draft.locationId)?.name ??
       draft.locationId
     )
   }, [draft.locationId, locations])
 
-  const startTimeOptions = React.useMemo(
+  const startTimeOptions = useMemo(
     () => getTimeOptionsWithCustom(draft.startTime),
     [draft.startTime],
   )
-  const endTimeOptions = React.useMemo(
+  const endTimeOptions = useMemo(
     () => getTimeOptionsWithCustom(draft.endTime),
     [draft.endTime],
   )
 
-  const paidHours = React.useMemo(() => {
+  const paidHours = useMemo(() => {
     if (errors.time) return 0
     return shiftDurationHours({
       startTime: draft.startTime,
@@ -469,13 +475,13 @@ export function ShiftEditorDrawer({
     })
   }, [draft.startTime, draft.endTime, draft.breakMinutes, errors.time])
 
-  const estimatedShiftCost = React.useMemo(() => {
+  const estimatedShiftCost = useMemo(() => {
     if (!selectedEmployee || paidHours <= 0) return null
     return roundCurrency(paidHours * selectedEmployee.hourlyRate)
   }, [paidHours, selectedEmployee])
 
   // Live inline conflict preview computed from previewShiftMove before saving
-  const livePreview: ShiftMovePreview | null = React.useMemo(() => {
+  const livePreview: ShiftMovePreview | null = useMemo(() => {
     if (!isFormValid) return null
 
     if (isEditMode && shift) {
@@ -544,7 +550,7 @@ export function ShiftEditorDrawer({
     }))
   }
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setHasSubmitted(true)
     if (!isFormValid) return

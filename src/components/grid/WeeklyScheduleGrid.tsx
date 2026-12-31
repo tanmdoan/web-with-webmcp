@@ -1,4 +1,4 @@
-import * as React from "react"
+import { useCallback, useEffect, useId, useMemo, useState } from "react"
 import {
   DndContext,
   DragOverlay,
@@ -766,21 +766,21 @@ export function WeeklyScheduleGrid({
   onDropComplete,
   className,
 }: WeeklyScheduleGridProps) {
-  const dndContextId = React.useId()
+  const dndContextId = useId()
   const effectiveAllShifts = allShifts ?? shifts
   const effectiveAllEmployees = allEmployees ?? employees
   const resolvedToday = todayDate ?? getLocalTodayIsoDate()
-  const weekDays = React.useMemo(() => getWeekDays(weekStart), [weekStart])
+  const weekDays = useMemo(() => getWeekDays(weekStart), [weekStart])
 
   // DnD live interaction state
-  const [activeShiftId, setActiveShiftId] = React.useState<string | null>(null)
-  const [overTarget, setOverTarget] = React.useState<ParsedDropTarget | null>(
+  const [activeShiftId, setActiveShiftId] = useState<string | null>(null)
+  const [overTarget, setOverTarget] = useState<ParsedDropTarget | null>(
     null,
   )
-  const [isAltPressed, setIsAltPressed] = React.useState(false)
+  const [isAltPressed, setIsAltPressed] = useState(false)
 
   // Track Alt / Option key live while a drag is in progress for duplicate mode
-  React.useEffect(() => {
+  useEffect(() => {
     if (!activeShiftId) return
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -824,12 +824,12 @@ export function WeeklyScheduleGrid({
   )
 
   // Derived conflicts map by shiftId
-  const resolvedConflicts = React.useMemo(() => {
+  const resolvedConflicts = useMemo(() => {
     if (conflicts) return conflicts
     return detectConflicts(effectiveAllShifts, effectiveAllEmployees, timeOff)
   }, [conflicts, effectiveAllShifts, effectiveAllEmployees, timeOff])
 
-  const conflictsByShiftId = React.useMemo(() => {
+  const conflictsByShiftId = useMemo(() => {
     const map = new Map<string, ScheduleConflict[]>()
     for (const conflict of resolvedConflicts) {
       for (const shiftId of conflict.shiftIds) {
@@ -846,7 +846,7 @@ export function WeeklyScheduleGrid({
 
   // Partition visible shifts into Open Shifts by date and Assigned Shifts by (employeeId, date)
   const { openShiftsByDate, openShiftTotal, assignedByCell } =
-    React.useMemo(() => {
+    useMemo(() => {
       const openMap = new Map<string, Shift[]>()
       const cellMap = new Map<string, Shift[]>()
       let openCount = 0
@@ -873,7 +873,7 @@ export function WeeklyScheduleGrid({
     }, [shifts])
 
   // Per-employee & per-day metrics (prefer precomputed weekMetrics when supplied)
-  const employeeMetricsMap = React.useMemo(() => {
+  const employeeMetricsMap = useMemo(() => {
     const map: Record<string, EmployeeWeekMetrics> = {}
     for (const emp of employees) {
       map[emp.id] =
@@ -884,7 +884,7 @@ export function WeeklyScheduleGrid({
   }, [employees, weekMetrics, effectiveAllShifts, weekStart])
 
   const { dayMetricsMap, footerTotalHours, footerTotalCost } =
-    React.useMemo(() => {
+    useMemo(() => {
       const map: Record<string, DayMetrics> = {}
       let sumHours = 0
       let sumCost = 0
@@ -905,7 +905,7 @@ export function WeeklyScheduleGrid({
       }
     }, [weekDays, weekMetrics, effectiveAllShifts, effectiveAllEmployees])
 
-  const activeShift = React.useMemo(
+  const activeShift = useMemo(
     () =>
       activeShiftId
         ? effectiveAllShifts.find((s) => s.id === activeShiftId) ?? null
@@ -914,7 +914,7 @@ export function WeeklyScheduleGrid({
   )
 
   // Live hover drop-zone preview
-  const liveDropPreview = React.useMemo<DropHoverPreview | null>(() => {
+  const liveDropPreview = useMemo<DropHoverPreview | null>(() => {
     if (!activeShiftId || !overTarget) return null
     return getDropHoverPreview({
       shifts: effectiveAllShifts,
@@ -934,7 +934,7 @@ export function WeeklyScheduleGrid({
   ])
 
   // Accessibility screen-reader announcements
-  const announcements = React.useMemo<Announcements>(
+  const announcements = useMemo<Announcements>(
     () => ({
       onDragStart({ active }) {
         const shiftId = parseShiftDragId(active.id)
@@ -970,14 +970,14 @@ export function WeeklyScheduleGrid({
     [effectiveAllShifts, effectiveAllEmployees],
   )
 
-  const handleDragStart = React.useCallback((event: DragStartEvent) => {
+  const handleDragStart = useCallback((event: DragStartEvent) => {
     const shiftId = parseShiftDragId(event.active.id)
     setActiveShiftId(shiftId)
     setOverTarget(null)
     setIsAltPressed(hasAltModifier(event.activatorEvent))
   }, [])
 
-  const handleDragOver = React.useCallback((event: DragOverEvent) => {
+  const handleDragOver = useCallback((event: DragOverEvent) => {
     if (!event.over) {
       setOverTarget(null)
       return
@@ -985,13 +985,13 @@ export function WeeklyScheduleGrid({
     setOverTarget(parseDropTargetId(event.over.id))
   }, [])
 
-  const handleDragCancel = React.useCallback((_event: DragCancelEvent) => {
+  const handleDragCancel = useCallback((_event: DragCancelEvent) => {
     setActiveShiftId(null)
     setOverTarget(null)
     setIsAltPressed(false)
   }, [])
 
-  const handleDragEnd = React.useCallback(
+  const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
       const draggedShiftId = parseShiftDragId(event.active.id)
       const parsedTarget = event.over ? parseDropTargetId(event.over.id) : null
