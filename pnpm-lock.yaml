@@ -17,6 +17,12 @@ importers:
       '@fontsource-variable/plus-jakarta-sans':
         specifier: ^6.0.2
         version: 6.0.2
+      '@hugeicons/core-free-icons':
+        specifier: ^4.5.2
+        version: 4.5.2
+      '@hugeicons/react':
+        specifier: ^1.1.11
+        version: 1.1.11(react@19.3.1)
       '@tailwindcss/vite':
         specifier: ^4.2.2
         version: 4.3.5(vite@8.4.6(@types/node@22.20.8)(jiti@2.7.0))
@@ -38,9 +44,6 @@ importers:
       cn:
         specifier: ^0.5.2
         version: 0.5.2
-      lucide-react:
-        specifier: ^1.97.0
-        version: 1.97.0(@types/react@19.3.4)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -331,6 +334,14 @@ packages:
 
   '@fontsource-variable/plus-jakarta-sans@6.0.2':
     resolution: {integrity: sha512-psErxGd+AJbpvIx4vwTETBtnIwp9XsqpMeZrfj1WN518yVzt6IBdsCuEiDZFxr18jlFhdxjj9W3G1X0Yd5x5ow==}
+
+  '@hugeicons/core-free-icons@4.5.2':
+    resolution: {integrity: sha512-0c7HkO43UsyVca3NNXELOdH0NA0RMe8Wflvp/RZYImwXOHbtk3+CQK0jkOAsjnicxI91fzaYDf1I7CxJxrKfLg==}
+
+  '@hugeicons/react@1.1.11':
+    resolution: {integrity: sha512-Y5Ric97LUUqLG90nGruzqRtmZqid1V2QvvCaTZ7bHRs8ahmHLBCVBPc01mhwNaGSiyuAwv33DMd9kkuKmHut3Q==}
+    peerDependencies:
+      react: '>=16.0.0'
 
   '@isaacs/nonrecursive-glob-match@1.1.14':
     resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
@@ -1465,15 +1476,6 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@1.97.0:
-    resolution: {integrity: sha512-2rQUrjTLA4C1kz0u7cG1TqnO01Ys80NhLFv0USPCGLTRc3O4gUkkYuePkyoxC1dxNpx05OiWggv76Wzm1GG5Pw==}
-    peerDependencies:
-      '@types/react': '*'
-      react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
-
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
@@ -2414,6 +2416,12 @@ snapshots:
   '@fontsource-variable/jetbrains-mono@6.0.2': {}
 
   '@fontsource-variable/plus-jakarta-sans@6.0.2': {}
+
+  '@hugeicons/core-free-icons@4.5.2': {}
+
+  '@hugeicons/react@1.1.11(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
 
   '@isaacs/nonrecursive-glob-match@1.1.14': {}
 
@@ -3445,12 +3453,6 @@ snapshots:
   lru-cache@5.1.1:
     dependencies:
       yallist: 3.1.1
-
-  lucide-react@1.97.0(@types/react@19.3.4)(react@19.3.1):
-    dependencies:
-      react: 19.3.1
-    optionalDependencies:
-      '@types/react': 19.3.4
 
   lz-string@1.5.0: {}
 

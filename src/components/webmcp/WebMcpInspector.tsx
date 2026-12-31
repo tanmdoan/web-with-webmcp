@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
-  Activity,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Copy,
-  Cpu,
-  Play,
-  Search,
-  Sparkles,
-  Terminal,
-  Trash2,
-  Wrench,
-} from "lucide-react"
+  ArrowDown01Icon,
+  ArrowRight01Icon,
+  CommandLineIcon,
+  Copy01Icon,
+  CpuIcon,
+  Delete02Icon,
+  PlayIcon,
+  Pulse01Icon,
+  Search01Icon,
+  SparklesIcon,
+  Tick02Icon,
+  Wrench01Icon,
+} from "@hugeicons/core-free-icons"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -400,7 +401,7 @@ export function WebMcpInspector({
             className,
           )}
         >
-          <Cpu className="size-3.5 shrink-0 text-accent-volt" />
+          <Icon icon={CpuIcon} className="size-3.5 shrink-0 text-accent-volt" />
           <span>WebMCP</span>
           <span
             data-testid="webmcp-tool-count"
@@ -424,7 +425,7 @@ export function WebMcpInspector({
           <SheetHeader className="border-b border-border bg-surface-subtle px-5 py-4 pr-12">
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex size-7 items-center justify-center rounded-lg bg-primary-container text-on-primary-container">
-                <Cpu className="size-4" />
+                <Icon icon={CpuIcon} className="size-4" />
               </div>
               <SheetTitle className="text-title-sm font-bold text-foreground">
                 WebMCP Dev Inspector
@@ -462,7 +463,7 @@ export function WebMcpInspector({
                     : "text-on-surface-muted hover:text-foreground",
                 )}
               >
-                <Wrench className="size-3.5 shrink-0" />
+                <Icon icon={Wrench01Icon} className="size-3.5 shrink-0" />
                 <span>Tools</span>
                 <span className="font-mono text-[11px] tabular-nums opacity-80">
                   ({snapshot.tools.length})
@@ -481,7 +482,7 @@ export function WebMcpInspector({
                     : "text-on-surface-muted hover:text-foreground",
                 )}
               >
-                <Terminal className="size-3.5 shrink-0" />
+                <Icon icon={CommandLineIcon} className="size-3.5 shrink-0" />
                 <span>Run Tool</span>
               </button>
 
@@ -497,7 +498,7 @@ export function WebMcpInspector({
                     : "text-on-surface-muted hover:text-foreground",
                 )}
               >
-                <Activity className="size-3.5 shrink-0" />
+                <Icon icon={Pulse01Icon} className="size-3.5 shrink-0" />
                 <span>Trace Log</span>
                 <span className="font-mono text-[11px] tabular-nums opacity-80">
                   ({snapshot.traces.length})
@@ -512,7 +513,10 @@ export function WebMcpInspector({
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <div className="relative flex-1">
-                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-on-surface-muted" />
+                    <Icon
+                      icon={Search01Icon}
+                      className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-on-surface-muted"
+                    />
                     <Input
                       aria-label="Filter registered tools"
                       placeholder="Filter tools by name or description..."
@@ -584,7 +588,7 @@ export function WebMcpInspector({
                               onClick={() => handleOpenInRunner(tool.name)}
                               aria-label={`Test ${tool.name}`}
                             >
-                              <Play className="size-3" />
+                              <Icon icon={PlayIcon} className="size-3" />
                               Test
                             </Button>
                           </div>
@@ -597,9 +601,15 @@ export function WebMcpInspector({
                               className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-on-primary-container hover:text-primary"
                             >
                               {isExpanded ? (
-                                <ChevronDown className="size-3.5" />
+                                <Icon
+                                  icon={ArrowDown01Icon}
+                                  className="size-3.5"
+                                />
                               ) : (
-                                <ChevronRight className="size-3.5" />
+                                <Icon
+                                  icon={ArrowRight01Icon}
+                                  className="size-3.5"
+                                />
                               )}
                               <span>JSON Schema</span>
                             </button>
@@ -673,7 +683,7 @@ export function WebMcpInspector({
                         type="button"
                         onClick={handleLoadExample}
                       >
-                        <Sparkles className="size-3" />
+                        <Icon icon={SparklesIcon} className="size-3" />
                         Example
                       </Button>
                       <Button
@@ -719,7 +729,7 @@ export function WebMcpInspector({
                     onClick={() => void handleRunTool()}
                     data-testid="webmcp-run-tool-button"
                   >
-                    <Play className="size-3.5" />
+                    <Icon icon={PlayIcon} className="size-3.5" />
                     {isRunning ? "Executing..." : "Run Tool"}
                   </Button>
                 </div>
@@ -754,12 +764,12 @@ export function WebMcpInspector({
                       >
                         {copiedOutput ? (
                           <>
-                            <Check className="size-3" />
+                            <Icon icon={Tick02Icon} className="size-3" />
                             Copied
                           </>
                         ) : (
                           <>
-                            <Copy className="size-3" />
+                            <Icon icon={Copy01Icon} className="size-3" />
                             Copy
                           </>
                         )}
@@ -789,7 +799,7 @@ export function WebMcpInspector({
                       clear()
                     }}
                   >
-                    <Trash2 className="size-3" />
+                    <Icon icon={Delete02Icon} className="size-3" />
                     Clear Log
                   </Button>
                 </div>
@@ -816,9 +826,15 @@ export function WebMcpInspector({
                           >
                             <div className="flex min-w-0 items-center gap-1.5">
                               {isExpanded ? (
-                                <ChevronDown className="size-3.5 shrink-0 text-on-surface-muted" />
+                                <Icon
+                                  icon={ArrowDown01Icon}
+                                  className="size-3.5 shrink-0 text-on-surface-muted"
+                                />
                               ) : (
-                                <ChevronRight className="size-3.5 shrink-0 text-on-surface-muted" />
+                                <Icon
+                                  icon={ArrowRight01Icon}
+                                  className="size-3.5 shrink-0 text-on-surface-muted"
+                                />
                               )}
                               <Badge
                                 variant={

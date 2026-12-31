@@ -17,14 +17,15 @@ import {
   type DropAnimation,
 } from "@dnd-kit/core"
 import {
-  AlertCircle,
-  AlertTriangle,
-  CalendarOff,
-  Copy,
-  Plus,
-  Sparkles,
-  Users,
-} from "lucide-react"
+  Alert02Icon,
+  AlertCircleIcon,
+  CalendarOffIcon,
+  Copy01Icon,
+  PlusSignIcon,
+  SparklesIcon,
+  UserMultiple02Icon,
+} from "@hugeicons/core-free-icons"
+import { Icon } from "@/components/ui/icon"
 import {
   ROLE_VISUAL_STYLES,
   ShiftCard,
@@ -373,9 +374,17 @@ export function OpenShiftDayCell({
           className="flex items-center justify-center gap-1 rounded-md bg-[#fffefe]/95 px-2 py-1 text-[11px] font-semibold text-[#40137c] ring-1 ring-[#7e3dd4]/35"
         >
           {dropPreview.status === "duplicate" ? (
-            <Copy className="size-3 shrink-0" aria-hidden="true" />
+            <Icon
+              icon={Copy01Icon}
+              className="size-3 shrink-0"
+              aria-hidden="true"
+            />
           ) : (
-            <Sparkles className="size-3 shrink-0" aria-hidden="true" />
+            <Icon
+              icon={SparklesIcon}
+              className="size-3 shrink-0"
+              aria-hidden="true"
+            />
           )}
           <span className="truncate">{dropPreview.headline}</span>
         </div>
@@ -397,7 +406,7 @@ export function OpenShiftDayCell({
               : "h-6 opacity-0 group-hover/cell:opacity-100",
           )}
         >
-          <Plus className="size-3.5" aria-hidden="true" />
+          <Icon icon={PlusSignIcon} className="size-3.5" aria-hidden="true" />
           {sorted.length === 0 && !isCompact && <span>Open shift</span>}
         </button>
       )}
@@ -500,7 +509,11 @@ export function EmployeeDayCell({
           title={`Approved ${approvedPto.type.toUpperCase()}: ${approvedPto.reason}`}
           className="flex items-center gap-1 rounded-md border border-[#f5d08a] bg-[#fef3c7]/90 px-2 py-0.5 text-[11px] font-medium text-[#78350f]"
         >
-          <CalendarOff className="size-3 shrink-0" aria-hidden="true" />
+          <Icon
+            icon={CalendarOffIcon}
+            className="size-3 shrink-0"
+            aria-hidden="true"
+          />
           <span className="font-bold tracking-[0.04em] uppercase">PTO</span>
           {!isCompact && approvedPto.reason && (
             <span className="truncate opacity-85">{approvedPto.reason}</span>
@@ -541,19 +554,25 @@ export function EmployeeDayCell({
           )}
         >
           {isConflictDrop && (
-            <AlertCircle
+            <Icon
+              icon={AlertCircleIcon}
               className="mt-px size-3 shrink-0"
               aria-hidden="true"
             />
           )}
           {isWarningDrop && (
-            <AlertTriangle
+            <Icon
+              icon={Alert02Icon}
               className="mt-px size-3 shrink-0"
               aria-hidden="true"
             />
           )}
           {previewStatus === "duplicate" && (
-            <Copy className="mt-px size-3 shrink-0" aria-hidden="true" />
+            <Icon
+              icon={Copy01Icon}
+              className="mt-px size-3 shrink-0"
+              aria-hidden="true"
+            />
           )}
           <span className="min-w-0 flex-1 break-words">
             {dropPreview.reason ??
@@ -582,7 +601,7 @@ export function EmployeeDayCell({
               : "mt-auto h-6 border border-dashed border-[#c4b0f5] bg-[#fffefe]/80 opacity-0 group-hover/cell:opacity-100 hover:border-[#7e3dd4] hover:bg-[#f1ecff]",
           )}
         >
-          <Plus className="size-4" aria-hidden="true" />
+          <Icon icon={PlusSignIcon} className="size-4" aria-hidden="true" />
         </button>
       )}
     </div>
@@ -661,7 +680,8 @@ export function DailyLaborFooter({
                 className="inline-flex items-center gap-1 font-semibold tabular-nums"
                 title={`${metrics?.headcount ?? 0} scheduled staff`}
               >
-                <Users
+                <Icon
+                  icon={UserMultiple02Icon}
                   className="size-3 text-[#6b6580]"
                   aria-hidden="true"
                 />

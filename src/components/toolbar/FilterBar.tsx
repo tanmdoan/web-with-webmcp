@@ -1,14 +1,15 @@
 import type { ReactNode } from "react"
 import {
-  Check,
-  Rows3,
-  Rows4,
-  Search,
-  X,
-} from "lucide-react"
+  Cancel01Icon,
+  Rows3Icon,
+  Rows4Icon,
+  Search01Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Icon, type IconData } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -85,10 +86,10 @@ const ROLE_CHIP_STYLES: Record<
 const DENSITY_OPTIONS: readonly {
   value: ViewDensity
   label: string
-  Icon: typeof Rows3
+  icon: IconData
 }[] = [
-  { value: "comfortable", label: "Comfortable", Icon: Rows3 },
-  { value: "compact", label: "Compact", Icon: Rows4 },
+  { value: "comfortable", label: "Comfortable", icon: Rows3Icon },
+  { value: "compact", label: "Compact", icon: Rows4Icon },
 ]
 
 /**
@@ -151,7 +152,8 @@ export function FilterBar({
         <div className="flex flex-wrap items-center gap-2">
           {/* Employee Search Input */}
           <div className="relative flex items-center">
-            <Search
+            <Icon
+              icon={Search01Icon}
               className="pointer-events-none absolute left-2.5 size-3.5 text-on-surface-muted"
               aria-hidden="true"
             />
@@ -172,7 +174,7 @@ export function FilterBar({
                 aria-label="Clear search"
                 className="absolute right-1.5 inline-flex size-5 cursor-pointer items-center justify-center rounded text-on-surface-muted hover:bg-surface-subtle hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
-                <X className="size-3" aria-hidden="true" />
+                <Icon icon={Cancel01Icon} className="size-3" aria-hidden="true" />
               </button>
             ) : null}
           </div>
@@ -204,7 +206,11 @@ export function FilterBar({
                   )}
                 >
                   {isSelected ? (
-                    <Check className="size-3 shrink-0" aria-hidden="true" />
+                    <Icon
+                      icon={Tick02Icon}
+                      className="size-3 shrink-0"
+                      aria-hidden="true"
+                    />
                   ) : (
                     <span
                       className={cn("size-1.5 shrink-0 rounded-full", styles.dot)}
@@ -281,7 +287,7 @@ export function FilterBar({
                 onClick={handleClearFilters}
                 className="h-7 gap-1 rounded-lg px-2 text-xs font-semibold text-on-primary-container hover:bg-primary-container"
               >
-                <X className="size-3" aria-hidden="true" />
+                <Icon icon={Cancel01Icon} className="size-3" aria-hidden="true" />
                 <span>Clear filters</span>
               </Button>
             </div>
@@ -295,7 +301,7 @@ export function FilterBar({
             aria-label="View density"
             className="inline-flex items-center rounded-lg border border-border/70 bg-surface-warm-strong p-0.5"
           >
-            {DENSITY_OPTIONS.map(({ value, label, Icon }) => {
+            {DENSITY_OPTIONS.map(({ value, label, icon }) => {
               const isSelected = filters.density === value
               return (
                 <button
@@ -311,7 +317,11 @@ export function FilterBar({
                       : "font-medium text-on-surface-muted hover:text-foreground",
                   )}
                 >
-                  <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                  <Icon
+                    icon={icon}
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
                   <span>{label}</span>
                 </button>
               )

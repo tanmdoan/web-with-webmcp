@@ -1,12 +1,13 @@
 import {
-  AlertTriangle,
-  CalendarPlus,
-  CheckCircle2,
-  Clock,
-  DollarSign,
-} from "lucide-react"
+  Alert02Icon,
+  CalendarAdd01Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Dollar01Icon,
+} from "@hugeicons/core-free-icons"
 
 import { Badge } from "@/components/ui/badge"
+import { Icon } from "@/components/ui/icon"
 import type { FilterStatus, WeekMetrics } from "@/lib/schedule/types"
 import { cn } from "@/lib/utils"
 
@@ -114,7 +115,8 @@ export function KpiStrip({
           <span className="text-label-caps text-on-surface-muted">
             Scheduled Hours
           </span>
-          <Clock
+          <Icon
+            icon={Clock01Icon}
             className="size-3.5 shrink-0 text-on-surface-muted"
             aria-hidden="true"
           />
@@ -163,7 +165,11 @@ export function KpiStrip({
                   : "text-on-surface-muted",
             )}
           >
-            <DollarSign className="size-3 shrink-0" aria-hidden="true" />
+            <Icon
+              icon={Dollar01Icon}
+              className="size-3 shrink-0"
+              aria-hidden="true"
+            />
             {metrics.weeklyBudget > 0
               ? `${metrics.budgetUtilizationPct.toFixed(1)}%`
               : "—"}
@@ -245,7 +251,8 @@ export function KpiStrip({
           <span className="text-metric-md text-foreground">
             {metrics.openShiftCount}
           </span>
-          <CalendarPlus
+          <Icon
+            icon={CalendarAdd01Icon}
             className={cn(
               "size-4 shrink-0 transition-colors duration-150",
               isOpenFilterActive
@@ -321,7 +328,8 @@ export function KpiStrip({
             {metrics.conflictCount}
           </span>
           {hasAnyConflict ? (
-            <AlertTriangle
+            <Icon
+              icon={Alert02Icon}
               className={cn(
                 "size-4 shrink-0",
                 hasHardConflicts ? "text-error" : "text-warning",
@@ -329,7 +337,8 @@ export function KpiStrip({
               aria-hidden="true"
             />
           ) : (
-            <CheckCircle2
+            <Icon
+              icon={CheckmarkCircle02Icon}
               className="size-4 shrink-0 text-success"
               aria-hidden="true"
             />

@@ -6,7 +6,11 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import { Plus, Undo2, X } from "lucide-react"
+import {
+  ArrowTurnBackwardIcon,
+  Cancel01Icon,
+  PlusSignIcon,
+} from "@hugeicons/core-free-icons"
 
 import {
   WeekBulkActions,
@@ -22,6 +26,7 @@ import { KpiStrip } from "@/components/kpi"
 import { TopNavBar } from "@/components/shell"
 import { FilterBar } from "@/components/toolbar"
 import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
 import type { DropHoverPreview, ShiftDropAction } from "@/lib/dnd"
 import {
   FILTER_STATUSES,
@@ -770,7 +775,7 @@ export function ScheduleWorkspace({
             onClick={() => handleOpenCreateShift(null, state.weekStart)}
             className="h-8 gap-1.5 rounded-lg px-3 text-xs font-semibold"
           >
-            <Plus className="size-3.5" aria-hidden="true" />
+            <Icon icon={PlusSignIcon} className="size-3.5" aria-hidden="true" />
             <span className="hidden md:inline">Add Shift</span>
           </Button>
         }
@@ -890,7 +895,11 @@ export function ScheduleWorkspace({
               onClick={handleUndo}
               className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-accent-volt px-2.5 py-1 text-[11px] font-bold text-on-accent-volt transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent-volt focus-visible:outline-none"
             >
-              <Undo2 className="size-3" aria-hidden="true" />
+              <Icon
+                icon={ArrowTurnBackwardIcon}
+                className="size-3"
+                aria-hidden="true"
+              />
               Undo
             </button>
           ) : null}
@@ -901,7 +910,7 @@ export function ScheduleWorkspace({
             onClick={clearToast}
             className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-secondary-foreground/70 transition-colors hover:bg-white/10 hover:text-secondary-foreground focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none"
           >
-            <X className="size-3.5" aria-hidden="true" />
+            <Icon icon={Cancel01Icon} className="size-3.5" aria-hidden="true" />
           </button>
         </div>
       ) : null}

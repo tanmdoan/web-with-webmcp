@@ -1,17 +1,18 @@
 import { useMemo, useState } from "react"
 import {
-  AlertCircle,
-  AlertTriangle,
-  ArrowUpRight,
-  CalendarOff,
-  CheckCircle2,
-  Clock,
-  Layers,
-  UserMinus,
-} from "lucide-react"
+  Alert02Icon,
+  AlertCircleIcon,
+  ArrowUpRight01Icon,
+  CalendarOffIcon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Layers01Icon,
+  UserMinus01Icon,
+} from "@hugeicons/core-free-icons"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Icon, type IconData } from "@/components/ui/icon"
 import { Separator } from "@/components/ui/separator"
 import {
   Sheet,
@@ -56,15 +57,15 @@ const CONFLICT_TYPE_META: Record<
   ConflictType,
   {
     label: string
-    Icon: typeof AlertCircle
+    icon: IconData
   }
 > = {
-  overlap: { label: "Overlap", Icon: Layers },
-  pto: { label: "Approved PTO", Icon: CalendarOff },
-  overtime: { label: "Overtime (>40h)", Icon: Clock },
-  "overtime-warning": { label: "Approaching OT", Icon: Clock },
-  "short-turnaround": { label: "Short Turnaround", Icon: AlertTriangle },
-  unavailable: { label: "Outside Availability", Icon: CalendarOff },
+  overlap: { label: "Overlap", icon: Layers01Icon },
+  pto: { label: "Approved PTO", icon: CalendarOffIcon },
+  overtime: { label: "Overtime (>40h)", icon: Clock01Icon },
+  "overtime-warning": { label: "Approaching OT", icon: Clock01Icon },
+  "short-turnaround": { label: "Short Turnaround", icon: Alert02Icon },
+  unavailable: { label: "Outside Availability", icon: CalendarOffIcon },
 }
 
 const ROLE_BADGE_CLASSES: Record<Role, string> = {
@@ -183,7 +184,6 @@ export function ConflictInspectorDrawer({
     const empInitials =
       employee?.initials ?? empName.slice(0, 2).toUpperCase()
     const meta = CONFLICT_TYPE_META[conflict.type]
-    const TypeIcon = meta.Icon
     const primaryShiftId = resolvePrimaryConflictShiftId(conflict, shiftMap)
     const affectedShifts = conflict.shiftIds
       .map((id) => shiftMap.get(id))
@@ -230,7 +230,7 @@ export function ConflictInspectorDrawer({
             variant={isError ? "destructive" : "warning"}
             className="shrink-0 gap-1"
           >
-            <TypeIcon className="size-3" aria-hidden="true" />
+            <Icon icon={meta.icon} className="size-3" aria-hidden="true" />
             {meta.label}
           </Badge>
         </div>
@@ -295,7 +295,11 @@ export function ConflictInspectorDrawer({
             onClick={() => onInspectShift(primaryShiftId, conflict)}
             className="h-8 flex-1 rounded-lg text-xs font-semibold"
           >
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            <Icon
+              icon={ArrowUpRight01Icon}
+              className="size-3.5"
+              aria-hidden="true"
+            />
             Inspect Shift
           </Button>
           <Button
@@ -305,7 +309,11 @@ export function ConflictInspectorDrawer({
             onClick={() => onUnassignShift(primaryShiftId, conflict)}
             className="h-8 flex-1 rounded-lg border-border text-xs font-semibold hover:border-foreground hover:bg-surface-subtle"
           >
-            <UserMinus className="size-3.5" aria-hidden="true" />
+            <Icon
+              icon={UserMinus01Icon}
+              className="size-3.5"
+              aria-hidden="true"
+            />
             Unassign to Open
           </Button>
         </div>
@@ -394,7 +402,11 @@ export function ConflictInspectorDrawer({
               className="flex flex-col items-center justify-center rounded-xl border border-border bg-surface-subtle px-5 py-10 text-center"
             >
               <div className="flex size-11 items-center justify-center rounded-full bg-success-container text-on-success-container">
-                <CheckCircle2 className="size-5" aria-hidden="true" />
+                <Icon
+                  icon={CheckmarkCircle02Icon}
+                  className="size-5"
+                  aria-hidden="true"
+                />
               </div>
               <h3 className="text-title-sm mt-3 text-foreground">
                 No conflicts this week
@@ -430,7 +442,8 @@ export function ConflictInspectorDrawer({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
-                      <AlertCircle
+                      <Icon
+                        icon={AlertCircleIcon}
                         className="size-4 text-error"
                         aria-hidden="true"
                       />
@@ -463,7 +476,8 @@ export function ConflictInspectorDrawer({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
-                      <AlertTriangle
+                      <Icon
+                        icon={Alert02Icon}
                         className="size-4 text-warning"
                         aria-hidden="true"
                       />

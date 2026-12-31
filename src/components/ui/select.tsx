@@ -3,7 +3,9 @@
 import type { ComponentProps, ReactNode } from "react"
 import * as SelectPrimitive from "@ui-sdk/react/select"
 import { cn } from "cn"
-import { ChevronDownIcon, CheckIcon } from "lucide-react"
+import { ArrowDown01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
+
+import { Icon } from "@/components/ui/icon"
 
 const Select = SelectPrimitive.Select
 
@@ -53,7 +55,10 @@ function SelectTrigger({
       {...props}
     >
       {children}
-      <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+      <Icon
+        icon={ArrowDown01Icon}
+        className="pointer-events-none size-4 text-muted-foreground"
+      />
     </SelectPrimitive.SelectTrigger>
   )
 }
@@ -113,7 +118,7 @@ function SelectItem({
         {typeof children === "string" ? children : () => children}
       </SelectPrimitive.SelectItemText>
       <SelectPrimitive.SelectItemIndicator className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
-        <CheckIcon className="pointer-events-none" />
+        <Icon icon={Tick02Icon} className="pointer-events-none" />
       </SelectPrimitive.SelectItemIndicator>
     </SelectPrimitive.SelectItem>
   )

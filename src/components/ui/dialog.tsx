@@ -4,8 +4,10 @@ import type { ComponentProps, ReactNode } from "react"
 import * as DialogPrimitive from "@ui-sdk/react/dialog"
 import { cn } from "cn"
 
+import { Cancel01Icon } from "@hugeicons/core-free-icons"
+
 import { Button } from "@/components/ui/button"
-import { XIcon } from "lucide-react"
+import { Icon } from "@/components/ui/icon"
 
 function Dialog({
   ...props
@@ -73,8 +75,7 @@ function DialogContent({
               />
             }
           >
-            <XIcon
-            />
+            <Icon icon={Cancel01Icon} />
             <span className="sr-only">Close</span>
           </DialogPrimitive.DialogClose>
         )}

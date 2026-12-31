@@ -6,24 +6,25 @@ import {
   type FormEvent,
 } from "react"
 import {
-  AlertCircle,
-  AlertTriangle,
-  CalendarDays,
-  Check,
-  CheckCircle2,
-  Clock,
-  Coffee,
-  Copy,
-  FileText,
-  MapPin,
-  Sparkles,
-  Trash2,
-  User,
-  UserPlus,
-} from "lucide-react"
+  Alert02Icon,
+  AlertCircleIcon,
+  Calendar03Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Coffee02Icon,
+  Copy01Icon,
+  Delete02Icon,
+  File02Icon,
+  Location01Icon,
+  SparklesIcon,
+  Tick02Icon,
+  UserAdd01Icon,
+  UserIcon,
+} from "@hugeicons/core-free-icons"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -648,7 +649,8 @@ export function ShiftEditorDrawer({
                   role="alert"
                   className="flex items-start gap-2.5 rounded-lg border border-error/30 bg-error-container px-3 py-2.5 text-on-error-container"
                 >
-                  <AlertCircle
+                  <Icon
+                    icon={AlertCircleIcon}
                     className="mt-0.5 size-4 shrink-0 text-error"
                     aria-hidden="true"
                   />
@@ -665,7 +667,8 @@ export function ShiftEditorDrawer({
               ) : draft.employeeId === null ? (
                 <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-primary-container/50 px-3 py-2.5 text-on-primary-container">
                   <div className="flex items-center gap-2">
-                    <UserPlus
+                    <Icon
+                      icon={UserAdd01Icon}
                       className="size-4 shrink-0 text-primary"
                       aria-hidden="true"
                     />
@@ -693,17 +696,20 @@ export function ShiftEditorDrawer({
                   >
                     <div className="flex items-center gap-2">
                       {livePreview.hardConflicts.length > 0 ? (
-                        <AlertCircle
+                        <Icon
+                          icon={AlertCircleIcon}
                           className="size-4 shrink-0 text-error"
                           aria-hidden="true"
                         />
                       ) : livePreview.warnings.length > 0 ? (
-                        <AlertTriangle
+                        <Icon
+                          icon={Alert02Icon}
                           className="size-4 shrink-0 text-warning"
                           aria-hidden="true"
                         />
                       ) : (
-                        <CheckCircle2
+                        <Icon
+                          icon={CheckmarkCircle02Icon}
                           className="size-4 shrink-0 text-success"
                           aria-hidden="true"
                         />
@@ -733,7 +739,8 @@ export function ShiftEditorDrawer({
                       className="rounded-lg border border-error/35 bg-error-container px-3 py-2.5 text-on-error-container"
                     >
                       <div className="mb-1 flex items-center gap-1.5">
-                        <AlertCircle
+                        <Icon
+                          icon={AlertCircleIcon}
                           className="size-3.5 shrink-0 text-error"
                           aria-hidden="true"
                         />
@@ -766,7 +773,8 @@ export function ShiftEditorDrawer({
                       className="rounded-lg border border-warning/35 bg-warning-container px-3 py-2.5 text-on-warning-container"
                     >
                       <div className="mb-1 flex items-center gap-1.5">
-                        <AlertTriangle
+                        <Icon
+                          icon={Alert02Icon}
                           className="size-3.5 shrink-0 text-warning"
                           aria-hidden="true"
                         />
@@ -800,7 +808,7 @@ export function ShiftEditorDrawer({
                 htmlFor="shift-assignee-trigger"
                 className="text-label-caps flex items-center gap-1.5 text-on-surface-muted"
               >
-                <User className="size-3.5" aria-hidden="true" />
+                <Icon icon={UserIcon} className="size-3.5" aria-hidden="true" />
                 Assignee
               </label>
               <Select
@@ -858,7 +866,11 @@ export function ShiftEditorDrawer({
                   htmlFor="shift-location-trigger"
                   className="text-label-caps flex items-center gap-1.5 text-on-surface-muted"
                 >
-                  <MapPin className="size-3.5" aria-hidden="true" />
+                  <Icon
+                    icon={Location01Icon}
+                    className="size-3.5"
+                    aria-hidden="true"
+                  />
                   Location
                 </label>
                 <Select
@@ -895,7 +907,11 @@ export function ShiftEditorDrawer({
                   htmlFor="shift-date-input"
                   className="text-label-caps flex items-center gap-1.5 text-on-surface-muted"
                 >
-                  <CalendarDays className="size-3.5" aria-hidden="true" />
+                  <Icon
+                    icon={Calendar03Icon}
+                    className="size-3.5"
+                    aria-hidden="true"
+                  />
                   Date
                 </label>
                 {readableDate ? (
@@ -924,7 +940,11 @@ export function ShiftEditorDrawer({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-label-caps flex items-center gap-1.5 text-on-surface-muted">
-                  <Clock className="size-3.5" aria-hidden="true" />
+                  <Icon
+                    icon={Clock01Icon}
+                    className="size-3.5"
+                    aria-hidden="true"
+                  />
                   Shift Time
                 </span>
                 <span
@@ -1069,7 +1089,11 @@ export function ShiftEditorDrawer({
             {/* Unpaid Break Selector (0 / 15 / 30 / 45 / 60m) */}
             <div className="space-y-1.5">
               <span className="text-label-caps flex items-center gap-1.5 text-on-surface-muted">
-                <Coffee className="size-3.5" aria-hidden="true" />
+                <Icon
+                  icon={Coffee02Icon}
+                  className="size-3.5"
+                  aria-hidden="true"
+                />
                 Unpaid Break
               </span>
               <div
@@ -1116,7 +1140,11 @@ export function ShiftEditorDrawer({
             {/* Role Picker with DESIGN.md Role Pills */}
             <div className="space-y-1.5">
               <span className="text-label-caps flex items-center gap-1.5 text-on-surface-muted">
-                <Sparkles className="size-3.5" aria-hidden="true" />
+                <Icon
+                  icon={SparklesIcon}
+                  className="size-3.5"
+                  aria-hidden="true"
+                />
                 Role
               </span>
               <div
@@ -1150,7 +1178,11 @@ export function ShiftEditorDrawer({
                         <span>{ROLE_LABELS[role]}</span>
                       </span>
                       {isSelected ? (
-                        <Check className="size-3.5 shrink-0" aria-hidden="true" />
+                        <Icon
+                          icon={Tick02Icon}
+                          className="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
                       ) : null}
                     </button>
                   )
@@ -1231,7 +1263,11 @@ export function ShiftEditorDrawer({
                 htmlFor="shift-notes-textarea"
                 className="text-label-caps flex items-center gap-1.5 text-on-surface-muted"
               >
-                <FileText className="size-3.5" aria-hidden="true" />
+                <Icon
+                  icon={File02Icon}
+                  className="size-3.5"
+                  aria-hidden="true"
+                />
                 Shift Notes
               </label>
               <textarea
@@ -1260,7 +1296,11 @@ export function ShiftEditorDrawer({
                     aria-label="Duplicate shift"
                     className="rounded-xl px-3"
                   >
-                    <Copy className="size-3.5" aria-hidden="true" />
+                    <Icon
+                      icon={Copy01Icon}
+                      className="size-3.5"
+                      aria-hidden="true"
+                    />
                     Duplicate
                   </Button>
                   <Button
@@ -1271,7 +1311,11 @@ export function ShiftEditorDrawer({
                     aria-label="Delete shift"
                     className="rounded-xl px-2.5 text-error hover:bg-error-container hover:text-on-error-container"
                   >
-                    <Trash2 className="size-3.5" aria-hidden="true" />
+                    <Icon
+                      icon={Delete02Icon}
+                      className="size-3.5"
+                      aria-hidden="true"
+                    />
                     Delete
                   </Button>
                 </div>
