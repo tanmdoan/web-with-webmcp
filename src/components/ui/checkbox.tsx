@@ -1,4 +1,4 @@
-import * as React from "react"
+import type { ComponentProps } from "react"
 import {
   CheckboxIndicator,
   Checkbox as CheckboxPrimitive,
@@ -9,7 +9,7 @@ import { CheckIcon } from "lucide-react"
 function Checkbox({
   className,
   ...props
-}: React.ComponentProps<typeof CheckboxPrimitive>) {
+}: ComponentProps<typeof CheckboxPrimitive>) {
   return (
     <CheckboxPrimitive
       className={cn(

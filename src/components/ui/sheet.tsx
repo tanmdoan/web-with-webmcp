@@ -1,4 +1,4 @@
-import * as React from "react"
+import type { ComponentProps, ReactNode } from "react"
 import * as SheetPrimitive from "@ui-sdk/react/dialog"
 import { cn } from "cn"
 
@@ -7,26 +7,26 @@ import { XIcon } from "lucide-react"
 
 function Sheet({
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Dialog>) {
+}: ComponentProps<typeof SheetPrimitive.Dialog>) {
   return <SheetPrimitive.Dialog {...props} />
 }
 
 function SheetTrigger({
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.DialogTrigger>) {
+}: ComponentProps<typeof SheetPrimitive.DialogTrigger>) {
   return <SheetPrimitive.DialogTrigger {...props} />
 }
 
 function SheetClose({
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.DialogClose>) {
+}: ComponentProps<typeof SheetPrimitive.DialogClose>) {
   return <SheetPrimitive.DialogClose {...props} />
 }
 
 function SheetOverlay({
   className,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.DialogBackdrop>) {
+}: ComponentProps<typeof SheetPrimitive.DialogBackdrop>) {
   return (
     <SheetPrimitive.DialogBackdrop
       className={cn(
@@ -45,10 +45,10 @@ function SheetContent({
   showCloseButton = true,
   ...props
 }: Omit<
-  React.ComponentProps<typeof SheetPrimitive.DialogContent>,
+  ComponentProps<typeof SheetPrimitive.DialogContent>,
   "children"
 > & {
-  children?: React.ReactNode
+  children?: ReactNode
 } & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
@@ -85,7 +85,7 @@ function SheetContent({
   )
 }
 
-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
+function SheetHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
@@ -95,7 +95,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
+function SheetFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
@@ -108,7 +108,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
 function SheetTitle({
   className,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.DialogTitle>) {
+}: ComponentProps<typeof SheetPrimitive.DialogTitle>) {
   return (
     <SheetPrimitive.DialogTitle
       className={cn(
@@ -123,7 +123,7 @@ function SheetTitle({
 function SheetDescription({
   className,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.DialogDescription>) {
+}: ComponentProps<typeof SheetPrimitive.DialogDescription>) {
   return (
     <SheetPrimitive.DialogDescription
       className={cn("text-sm text-muted-foreground", className)}

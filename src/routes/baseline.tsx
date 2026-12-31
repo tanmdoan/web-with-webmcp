@@ -1,4 +1,4 @@
-import * as React from "react"
+import { useCallback } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 
 import {
@@ -36,7 +36,7 @@ function BaselineShiftStudioRoute() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
 
-  const handleSearchSync = React.useCallback(
+  const handleSearchSync = useCallback(
     (nextSearch: ScheduleRouteSearch) => {
       void navigate({
         to: "/baseline",

@@ -1,4 +1,4 @@
-import * as React from "react"
+import { useCallback, useState } from "react"
 import {
   act,
   cleanup,
@@ -36,9 +36,9 @@ function StatefulUrlHarness({
   initialSearch?: ScheduleRouteSearch
   onSyncSpy?: (next: ScheduleRouteSearch) => void
 }) {
-  const [search, setSearch] = React.useState<ScheduleRouteSearch>(initialSearch)
+  const [search, setSearch] = useState<ScheduleRouteSearch>(initialSearch)
 
-  const handleSearchSync = React.useCallback(
+  const handleSearchSync = useCallback(
     (next: ScheduleRouteSearch) => {
       onSyncSpy?.(next)
       setSearch(next)

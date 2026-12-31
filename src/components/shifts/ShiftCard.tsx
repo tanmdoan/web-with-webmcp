@@ -1,4 +1,11 @@
-import * as React from "react"
+import {
+  useCallback,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type KeyboardEventHandler,
+  type MouseEvent,
+  type Ref,
+} from "react"
 import { useDraggable, useDroppable } from "@dnd-kit/core"
 import {
   AlertCircle,
@@ -114,8 +121,8 @@ export interface ShiftCardViewProps {
   onClick?: (shift: Shift) => void
   className?: string
   /** Internal ref & interaction bindings provided by draggable `ShiftCard` */
-  cardRef?: React.Ref<HTMLDivElement>
-  dragAttributes?: React.HTMLAttributes<HTMLDivElement>
+  cardRef?: Ref<HTMLDivElement>
+  dragAttributes?: HTMLAttributes<HTMLDivElement>
   dragListeners?: Record<string, unknown>
 }
 
@@ -172,16 +179,16 @@ export function ShiftCardView({
         : null,
   ].filter(Boolean)
 
-  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleClick = (e: MouseEvent<HTMLDivElement>) => {
     e.stopPropagation()
     onClick?.(shift)
   }
 
   const listenerKeyDown = dragListeners?.onKeyDown as
-    | React.KeyboardEventHandler<HTMLDivElement>
+    | KeyboardEventHandler<HTMLDivElement>
     | undefined
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     listenerKeyDown?.(e)
     if (!e.defaultPrevented && e.key === "Enter") {
       e.preventDefault()
@@ -194,7 +201,7 @@ export function ShiftCardView({
     <div
       ref={cardRef}
       {...dragAttributes}
-      {...(dragListeners as React.HTMLAttributes<HTMLDivElement> | undefined)}
+      {...(dragListeners as HTMLAttributes<HTMLDivElement> | undefined)}
       role={isOverlay ? undefined : "button"}
       tabIndex={isOverlay ? -1 : 0}
       aria-label={isOverlay ? undefined : ariaParts.join(", ")}
@@ -469,7 +476,7 @@ export function ShiftCard({
     disabled: disabled || !enableDropTarget || isDragging,
   })
 
-  const setCombinedRef = React.useCallback(
+  const setCombinedRef = useCallback(
     (node: HTMLDivElement | null) => {
       setDragRef(node)
       setDropRef(node)
@@ -483,7 +490,7 @@ export function ShiftCard({
       isDragging={isDragging}
       dropPreview={isDragging ? null : dropPreview}
       cardRef={setCombinedRef}
-      dragAttributes={attributes as unknown as React.HTMLAttributes<HTMLDivElement>}
+      dragAttributes={attributes as unknown as HTMLAttributes<HTMLDivElement>}
       dragListeners={listeners as Record<string, unknown> | undefined}
       className={className}
       {...rest}

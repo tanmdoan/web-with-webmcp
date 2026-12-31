@@ -1,4 +1,4 @@
-import * as React from "react"
+import type { ComponentProps } from "react"
 import { Button as ButtonPrimitive } from "@ui-sdk/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -46,7 +46,7 @@ function Button({
   variant = "default",
   size = "default",
   ...props
-}: React.ComponentProps<typeof ButtonPrimitive> &
+}: ComponentProps<typeof ButtonPrimitive> &
   VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive

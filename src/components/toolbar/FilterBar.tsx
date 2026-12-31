@@ -1,4 +1,4 @@
-import * as React from "react"
+import type { ReactNode } from "react"
 import {
   Check,
   Rows3,
@@ -32,7 +32,7 @@ export interface FilterBarProps {
   /** Optional counts shown next to status segments (e.g. open, conflicts, draft). */
   statusCounts?: Partial<Record<FilterStatus, number>>
   /** Optional right-hand slot for Bulk Actions (Copy Previous Week, Auto-Fill, etc.). */
-  bulkActionsSlot?: React.ReactNode
+  bulkActionsSlot?: ReactNode
   className?: string
 }
 

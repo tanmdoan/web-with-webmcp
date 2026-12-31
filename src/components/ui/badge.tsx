@@ -1,4 +1,4 @@
-import type * as React from "react"
+import type { ComponentProps } from "react"
 import {
   mergeProps,
   renderElement,
@@ -40,7 +40,7 @@ function Badge({
   variant = "default",
   render,
   ...props
-}: React.ComponentProps<"span"> & { render?: RenderProp } & VariantProps<
+}: ComponentProps<"span"> & { render?: RenderProp } & VariantProps<
     typeof badgeVariants
   >) {
   return renderElement(

@@ -1,4 +1,11 @@
-import * as React from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
 import { Plus, Undo2, X } from "lucide-react"
 
 import {
@@ -208,7 +215,7 @@ export interface ScheduleWorkspaceProps {
   /** Optional deterministic "today" ISO date (YYYY-MM-DD) for testing. */
   todayDate?: string
   /** Optional floating overlay rendered at the end of the workspace container. */
-  overlay?: React.ReactNode
+  overlay?: ReactNode
 }
 
 const EMPTY_SEARCH: ScheduleRouteSearch = {}
@@ -229,7 +236,7 @@ export function ScheduleWorkspace({
   const state = useScheduleStore((s) => s, store)
 
   // Stable defaults from the server snapshot for canonical URL normalization
-  const defaults = React.useMemo(() => {
+  const defaults = useMemo(() => {
     const serverState = store.getServerState()
     return {
       weekStart: serverState.weekStart,
@@ -240,12 +247,12 @@ export function ScheduleWorkspace({
   // -------------------------------------------------------------------------
   // Bidirectional URL <-> ScheduleStore Sync (loop-free via signature guard)
   // -------------------------------------------------------------------------
-  const hasHydratedUrlRef = React.useRef(false)
-  const lastWrittenUrlSigRef = React.useRef<string | null>(null)
+  const hasHydratedUrlRef = useRef(false)
+  const lastWrittenUrlSigRef = useRef<string | null>(null)
   const currentUrlSig = serializeSearchSignature(search)
 
   // 1. URL -> Store (on initial mount if URL has explicit params, or on external navigation)
-  React.useEffect(() => {
+  useEffect(() => {
     if (lastWrittenUrlSigRef.current === currentUrlSig) {
       return
     }
@@ -330,7 +337,7 @@ export function ScheduleWorkspace({
   }, [currentUrlSig, defaults.locationId, defaults.weekStart, search, store])
 
   // 2. Store -> URL (handles UI controls AND WebMCP tools like set_filters / navigate_week)
-  React.useEffect(() => {
+  useEffect(() => {
     if (!onSearchSync) return
 
     const desiredSearch = buildSearchFromStoreState(state, defaults)
@@ -353,17 +360,17 @@ export function ScheduleWorkspace({
   // -------------------------------------------------------------------------
   // Derived Schedule Selectors
   // -------------------------------------------------------------------------
-  const weekConflicts = React.useMemo(
+  const weekConflicts = useMemo(
     () => selectWeekConflicts(state),
     [state],
   )
-  const weekMetrics = React.useMemo(() => selectWeekMetrics(state), [state])
-  const filteredSchedule = React.useMemo(
+  const weekMetrics = useMemo(() => selectWeekMetrics(state), [state])
+  const filteredSchedule = useMemo(
     () => selectFilteredSchedule(state),
     [state],
   )
 
-  const statusCounts = React.useMemo(
+  const statusCounts = useMemo(
     () => ({
       published: weekMetrics.publishedShiftCount,
       draft: weekMetrics.draftShiftCount,
@@ -378,7 +385,7 @@ export function ScheduleWorkspace({
     ],
   )
 
-  const currentCalendarWeekStart = React.useMemo(
+  const currentCalendarWeekStart = useMemo(
     () => (todayDate ? getWeekStart(todayDate) : defaults.weekStart),
     [todayDate, defaults.weekStart],
   )
@@ -387,24 +394,24 @@ export function ScheduleWorkspace({
   // -------------------------------------------------------------------------
   // Drawers, Dialogs, Highlight & Undo Toast State
   // -------------------------------------------------------------------------
-  const [editorState, setEditorState] = React.useState<EditorDrawerState>({
+  const [editorState, setEditorState] = useState<EditorDrawerState>({
     open: false,
     shiftId: null,
   })
   const [isConflictInspectorOpen, setConflictInspectorOpen] =
-    React.useState(false)
+    useState(false)
   const [bulkDialog, setBulkDialog] =
-    React.useState<BulkActionDialogKind>(null)
-  const [highlightedShiftIds, setHighlightedShiftIds] = React.useState<
+    useState<BulkActionDialogKind>(null)
+  const [highlightedShiftIds, setHighlightedShiftIds] = useState<
     Set<string>
   >(() => new Set())
-  const [toast, setToast] = React.useState<ActionToast | null>(null)
+  const [toast, setToast] = useState<ActionToast | null>(null)
 
-  const toastTimerRef = React.useRef<number | null>(null)
-  const highlightTimerRef = React.useRef<number | null>(null)
-  const toastCounterRef = React.useRef(0)
+  const toastTimerRef = useRef<number | null>(null)
+  const highlightTimerRef = useRef<number | null>(null)
+  const toastCounterRef = useRef(0)
 
-  const clearToast = React.useCallback(() => {
+  const clearToast = useCallback(() => {
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current)
       toastTimerRef.current = null
@@ -412,7 +419,7 @@ export function ScheduleWorkspace({
     setToast(null)
   }, [])
 
-  const showToast = React.useCallback(
+  const showToast = useCallback(
     (message: string, showUndo = true) => {
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current)
@@ -431,7 +438,7 @@ export function ScheduleWorkspace({
     [],
   )
 
-  const flashHighlightShift = React.useCallback((shiftId: string) => {
+  const flashHighlightShift = useCallback((shiftId: string) => {
     if (highlightTimerRef.current !== null) {
       window.clearTimeout(highlightTimerRef.current)
     }
@@ -442,7 +449,7 @@ export function ScheduleWorkspace({
     }, HIGHLIGHT_DURATION_MS)
   }, [])
 
-  React.useEffect(() => {
+  useEffect(() => {
     return () => {
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current)
@@ -454,13 +461,13 @@ export function ScheduleWorkspace({
   }, [])
 
   // Resolve active shift in ShiftEditorDrawer against live store state
-  const activeEditingShift = React.useMemo<Shift | null>(() => {
+  const activeEditingShift = useMemo<Shift | null>(() => {
     if (!editorState.shiftId) return null
     return state.shifts.find((s) => s.id === editorState.shiftId) ?? null
   }, [editorState.shiftId, state.shifts])
 
   // Close editor cleanly if the edited shift was deleted externally (e.g. Undo / WebMCP)
-  React.useEffect(() => {
+  useEffect(() => {
     if (editorState.open && editorState.shiftId && !activeEditingShift) {
       setEditorState({ open: false, shiftId: null })
     }
@@ -469,21 +476,21 @@ export function ScheduleWorkspace({
   // -------------------------------------------------------------------------
   // Undo / Redo Handlers + Global Cmd/Ctrl+Z & Cmd/Ctrl+Shift+Z Shortcuts
   // -------------------------------------------------------------------------
-  const handleUndo = React.useCallback(() => {
+  const handleUndo = useCallback(() => {
     const result = store.undo()
     if (result.ok && result.label) {
       showToast(`Undid: ${result.label}`, false)
     }
   }, [store, showToast])
 
-  const handleRedo = React.useCallback(() => {
+  const handleRedo = useCallback(() => {
     const result = store.redo()
     if (result.ok && result.label) {
       showToast(`Redid: ${result.label}`, true)
     }
   }, [store, showToast])
 
-  React.useEffect(() => {
+  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || isEditableEventTarget(event.target)) {
         return
@@ -515,12 +522,12 @@ export function ScheduleWorkspace({
   // -------------------------------------------------------------------------
   // Workspace Interaction Handlers
   // -------------------------------------------------------------------------
-  const defaultShiftLocationId = React.useMemo(() => {
+  const defaultShiftLocationId = useMemo(() => {
     if (state.locationId !== "all") return state.locationId
     return state.locations[0]?.id ?? "loc-downtown"
   }, [state.locationId, state.locations])
 
-  const handleOpenCreateShift = React.useCallback(
+  const handleOpenCreateShift = useCallback(
     (employeeId: string | null, date: string) => {
       setConflictInspectorOpen(false)
       setEditorState({
@@ -536,7 +543,7 @@ export function ScheduleWorkspace({
     [defaultShiftLocationId],
   )
 
-  const handleOpenEditShift = React.useCallback((shift: Shift) => {
+  const handleOpenEditShift = useCallback((shift: Shift) => {
     setConflictInspectorOpen(false)
     setEditorState({
       open: true,
@@ -544,7 +551,7 @@ export function ScheduleWorkspace({
     })
   }, [])
 
-  const handleCreateShiftSubmit = React.useCallback(
+  const handleCreateShiftSubmit = useCallback(
     (input: CreateShiftInput) => {
       const created = store.createShift(input)
       flashHighlightShift(created.id)
@@ -556,7 +563,7 @@ export function ScheduleWorkspace({
     [store, flashHighlightShift, showToast],
   )
 
-  const handleUpdateShiftSubmit = React.useCallback(
+  const handleUpdateShiftSubmit = useCallback(
     (shiftId: string, patch: UpdateShiftInput) => {
       const updated = store.updateShift(shiftId, patch)
       if (updated) {
@@ -570,7 +577,7 @@ export function ScheduleWorkspace({
     [store, flashHighlightShift, showToast],
   )
 
-  const handleDuplicateFromDrawer = React.useCallback(
+  const handleDuplicateFromDrawer = useCallback(
     (shift: Shift) => {
       const duplicated = store.duplicateShift(shift.id)
       if (duplicated) {
@@ -585,7 +592,7 @@ export function ScheduleWorkspace({
     [store, flashHighlightShift, showToast],
   )
 
-  const handleDeleteFromDrawer = React.useCallback(
+  const handleDeleteFromDrawer = useCallback(
     (shiftId: string) => {
       const deleted = store.deleteShift(shiftId)
       if (deleted) {
@@ -599,14 +606,14 @@ export function ScheduleWorkspace({
   )
 
   // Drag & Drop handlers
-  const handleMoveShift = React.useCallback(
+  const handleMoveShift = useCallback(
     (shiftId: string, targetEmployeeId: string | null, targetDate: string) => {
       store.moveShift(shiftId, targetEmployeeId, targetDate)
     },
     [store],
   )
 
-  const handleDuplicateShiftDnd = React.useCallback(
+  const handleDuplicateShiftDnd = useCallback(
     (shiftId: string, targetEmployeeId: string | null, targetDate: string) => {
       store.duplicateShift(shiftId, {
         employeeId: targetEmployeeId,
@@ -616,14 +623,14 @@ export function ScheduleWorkspace({
     [store],
   )
 
-  const handleSwapShifts = React.useCallback(
+  const handleSwapShifts = useCallback(
     (shiftIdA: string, shiftIdB: string) => {
       store.swapShifts(shiftIdA, shiftIdB)
     },
     [store],
   )
 
-  const handleDropComplete = React.useCallback(
+  const handleDropComplete = useCallback(
     (action: ShiftDropAction, preview: DropHoverPreview) => {
       if (action.type === "noop") return
       const label =
@@ -636,19 +643,19 @@ export function ScheduleWorkspace({
   )
 
   // KPI Strip handlers
-  const handleOpenShiftsKpiClick = React.useCallback(() => {
+  const handleOpenShiftsKpiClick = useCallback(() => {
     store.setFilters({
       status: state.filters.status === "open" ? "all" : "open",
     })
   }, [store, state.filters.status])
 
-  const handleConflictsKpiClick = React.useCallback(() => {
+  const handleConflictsKpiClick = useCallback(() => {
     setEditorState((prev) => ({ ...prev, open: false }))
     setConflictInspectorOpen(true)
   }, [])
 
   // Conflict Inspector handlers
-  const handleInspectConflictShift = React.useCallback(
+  const handleInspectConflictShift = useCallback(
     (shiftId: string) => {
       setConflictInspectorOpen(false)
       flashHighlightShift(shiftId)
@@ -660,7 +667,7 @@ export function ScheduleWorkspace({
     [flashHighlightShift],
   )
 
-  const handleUnassignConflictShift = React.useCallback(
+  const handleUnassignConflictShift = useCallback(
     (shiftId: string) => {
       const target = store.getState().shifts.find((s) => s.id === shiftId)
       if (!target) return
@@ -678,7 +685,7 @@ export function ScheduleWorkspace({
   )
 
   // Bulk Actions handlers
-  const handleCopyPreviousWeek = React.useCallback(
+  const handleCopyPreviousWeek = useCallback(
     (options: { skipPtoConflicts: boolean }) => {
       const result = store.copyPreviousWeek(options)
       if (result.copiedShifts.length > 0) {
@@ -694,7 +701,7 @@ export function ScheduleWorkspace({
     [store, showToast],
   )
 
-  const handleAutoFillOpenShifts = React.useCallback(() => {
+  const handleAutoFillOpenShifts = useCallback(() => {
     const result = store.autoFillOpenShifts()
     if (result.proposals.length > 0) {
       showToast(
@@ -707,7 +714,7 @@ export function ScheduleWorkspace({
     }
   }, [store, showToast])
 
-  const handlePublishSchedule = React.useCallback(() => {
+  const handlePublishSchedule = useCallback(() => {
     const result = store.publishWeek()
     if (result.publishedCount > 0) {
       showToast(
@@ -720,7 +727,7 @@ export function ScheduleWorkspace({
     }
   }, [store, showToast])
 
-  const handleResetDemoData = React.useCallback(() => {
+  const handleResetDemoData = useCallback(() => {
     store.resetDemoData()
     setEditorState({ open: false, shiftId: null })
     setConflictInspectorOpen(false)
