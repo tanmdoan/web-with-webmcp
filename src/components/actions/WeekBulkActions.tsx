@@ -1,23 +1,24 @@
 import { useCallback, useMemo, useState } from "react"
 import {
-  AlertCircle,
-  AlertTriangle,
-  ArrowRight,
-  Copy,
-  CheckCircle2,
-  ChevronDown,
-  Clock,
-  DollarSign,
-  RotateCcw,
-  Send,
-  Sparkles,
-  UserCheck,
-  Wand2,
-} from "lucide-react"
+  Alert02Icon,
+  AlertCircleIcon,
+  ArrowDown01Icon,
+  ArrowRight02Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
+  Copy01Icon,
+  Dollar01Icon,
+  MagicWand01Icon,
+  SentIcon,
+  SparklesIcon,
+  Undo02Icon,
+  UserCheck01Icon,
+} from "@hugeicons/core-free-icons"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Icon } from "@/components/ui/icon"
 import {
   Dialog,
   DialogContent,
@@ -318,7 +319,7 @@ export function WeekBulkActions({
             onClick={() => openDialog("copy-previous-week")}
             className="h-8 rounded-lg text-xs font-semibold"
           >
-            <Copy className="size-3.5" aria-hidden="true" />
+            <Icon icon={Copy01Icon} className="size-3.5" aria-hidden="true" />
             Copy Previous Week
           </Button>
           <Button
@@ -328,7 +329,11 @@ export function WeekBulkActions({
             onClick={() => openDialog("auto-fill")}
             className="h-8 rounded-lg text-xs font-semibold"
           >
-            <Wand2 className="size-3.5" aria-hidden="true" />
+            <Icon
+              icon={MagicWand01Icon}
+              className="size-3.5"
+              aria-hidden="true"
+            />
             Auto-Fill Open Shifts
             {metrics.openShiftCount > 0 ? (
               <Badge
@@ -346,7 +351,7 @@ export function WeekBulkActions({
             onClick={() => openDialog("publish")}
             className="h-8 rounded-lg text-xs font-semibold"
           >
-            <Send className="size-3.5" aria-hidden="true" />
+            <Icon icon={SentIcon} className="size-3.5" aria-hidden="true" />
             Publish Schedule
             {metrics.draftShiftCount > 0 ? (
               <Badge
@@ -364,7 +369,7 @@ export function WeekBulkActions({
             onClick={() => openDialog("reset-demo")}
             className="h-8 rounded-lg text-xs font-medium text-on-surface-muted hover:text-error"
           >
-            <RotateCcw className="size-3.5" aria-hidden="true" />
+            <Icon icon={Undo02Icon} className="size-3.5" aria-hidden="true" />
             Reset Demo
           </Button>
         </div>
@@ -382,9 +387,14 @@ export function WeekBulkActions({
               />
             }
           >
-            <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+            <Icon
+              icon={SparklesIcon}
+              className="size-3.5 text-primary"
+              aria-hidden="true"
+            />
             <span>Week Actions</span>
-            <ChevronDown
+            <Icon
+              icon={ArrowDown01Icon}
               className="size-3.5 opacity-75"
               aria-hidden="true"
             />
@@ -412,7 +422,7 @@ export function WeekBulkActions({
                 className="flex w-full cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors duration-120 hover:bg-primary-container/60 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-container text-on-primary-container">
-                  <Copy className="size-3.5" aria-hidden="true" />
+                  <Icon icon={Copy01Icon} className="size-3.5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs font-semibold text-foreground">
@@ -430,7 +440,11 @@ export function WeekBulkActions({
                 className="flex w-full cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors duration-120 hover:bg-primary-container/60 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-container text-on-primary-container">
-                  <Wand2 className="size-3.5" aria-hidden="true" />
+                  <Icon
+              icon={MagicWand01Icon}
+              className="size-3.5"
+              aria-hidden="true"
+            />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
@@ -458,7 +472,7 @@ export function WeekBulkActions({
                 className="flex w-full cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors duration-120 hover:bg-primary-container/60 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                  <Send className="size-3.5" aria-hidden="true" />
+                  <Icon icon={SentIcon} className="size-3.5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2">
@@ -488,7 +502,7 @@ export function WeekBulkActions({
                 className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-error transition-colors duration-120 hover:bg-error-container/60 focus-visible:ring-2 focus-visible:ring-destructive/40 focus-visible:outline-none"
               >
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-error-container text-on-error-container">
-                  <RotateCcw className="size-3.5" aria-hidden="true" />
+                  <Icon icon={Undo02Icon} className="size-3.5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs font-semibold">
@@ -520,7 +534,7 @@ export function WeekBulkActions({
           <DialogHeader>
             <div className="flex items-center gap-2">
               <span className="flex size-8 items-center justify-center rounded-lg bg-primary-container text-on-primary-container">
-                <Copy className="size-4" aria-hidden="true" />
+                <Icon icon={Copy01Icon} className="size-4" aria-hidden="true" />
               </span>
               <div>
                 <DialogTitle className="text-headline-md text-[17px] font-bold text-foreground">
@@ -539,7 +553,8 @@ export function WeekBulkActions({
               <span className="font-mono text-on-surface-muted tabular-nums">
                 {formatWeekRange(previousWeekStart)}
               </span>
-              <ArrowRight
+              <Icon
+                icon={ArrowRight02Icon}
                 className="size-3.5 shrink-0 text-primary"
                 aria-hidden="true"
               />
@@ -670,7 +685,11 @@ export function WeekBulkActions({
           <DialogHeader>
             <div className="flex items-center gap-2">
               <span className="flex size-8 items-center justify-center rounded-lg bg-primary-container text-on-primary-container">
-                <Wand2 className="size-4" aria-hidden="true" />
+                <Icon
+                  icon={MagicWand01Icon}
+                  className="size-4"
+                  aria-hidden="true"
+                />
               </span>
               <div>
                 <DialogTitle className="text-headline-md text-[17px] font-bold text-foreground">
@@ -689,7 +708,8 @@ export function WeekBulkActions({
               {/* Proposal Summary Bar */}
               <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-subtle px-3 py-2">
                 <div className="flex items-center gap-2">
-                  <UserCheck
+                  <Icon
+                    icon={UserCheck01Icon}
                     className="size-4 text-primary"
                     aria-hidden="true"
                   />
@@ -765,7 +785,8 @@ export function WeekBulkActions({
                 </ul>
               ) : (
                 <div className="flex flex-col items-center rounded-xl border border-border bg-surface-subtle px-4 py-6 text-center">
-                  <CheckCircle2
+                  <Icon
+                    icon={CheckmarkCircle02Icon}
                     className="size-6 text-success"
                     aria-hidden="true"
                   />
@@ -785,7 +806,8 @@ export function WeekBulkActions({
               {autoFillPreview.unfilledShiftIds.length > 0 &&
               autoFillPreview.proposals.length > 0 ? (
                 <div className="flex items-start gap-2 rounded-lg border border-warning/35 bg-warning-container px-3 py-2 text-xs text-on-warning-container">
-                  <AlertTriangle
+                  <Icon
+                    icon={Alert02Icon}
                     className="mt-0.5 size-3.5 shrink-0 text-warning"
                     aria-hidden="true"
                   />
@@ -846,7 +868,7 @@ export function WeekBulkActions({
           <DialogHeader>
             <div className="flex items-center gap-2">
               <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <Send className="size-4" aria-hidden="true" />
+                <Icon icon={SentIcon} className="size-4" aria-hidden="true" />
               </span>
               <div>
                 <DialogTitle className="text-headline-md text-[17px] font-bold text-foreground">
@@ -886,7 +908,7 @@ export function WeekBulkActions({
 
               <div className="rounded-lg border border-border bg-surface-subtle px-3 py-2.5">
                 <span className="text-label-caps flex items-center gap-1 text-on-surface-muted">
-                  <Clock className="size-3" aria-hidden="true" />
+                  <Icon icon={Clock01Icon} className="size-3" aria-hidden="true" />
                   Total Hours
                 </span>
                 <span
@@ -904,7 +926,11 @@ export function WeekBulkActions({
 
               <div className="rounded-lg border border-border bg-surface-subtle px-3 py-2.5">
                 <span className="text-label-caps flex items-center gap-1 text-on-surface-muted">
-                  <DollarSign className="size-3" aria-hidden="true" />
+                  <Icon
+                    icon={Dollar01Icon}
+                    className="size-3"
+                    aria-hidden="true"
+                  />
                   Est. Labor
                 </span>
                 <span
@@ -930,7 +956,8 @@ export function WeekBulkActions({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2">
-                    <AlertCircle
+                    <Icon
+                      icon={AlertCircleIcon}
                       className="mt-0.5 size-4 shrink-0 text-error"
                       aria-hidden="true"
                     />
@@ -987,7 +1014,8 @@ export function WeekBulkActions({
                 role="status"
                 className="flex items-start gap-2 rounded-lg border border-warning/35 bg-warning-container p-3 text-xs text-on-warning-container"
               >
-                <AlertTriangle
+                <Icon
+                  icon={Alert02Icon}
                   className="mt-0.5 size-4 shrink-0 text-warning"
                   aria-hidden="true"
                 />
@@ -1003,7 +1031,11 @@ export function WeekBulkActions({
               </div>
             ) : (
               <div className="flex items-center gap-2 rounded-lg border border-border bg-success-container/55 px-3 py-2.5 text-xs font-medium text-on-success-container">
-                <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                <Icon
+                  icon={CheckmarkCircle02Icon}
+                  className="size-4 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>All clear — no scheduling conflicts detected.</span>
               </div>
             )}
@@ -1026,7 +1058,7 @@ export function WeekBulkActions({
               onClick={handleConfirmPublish}
               className="rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
             >
-              <Send className="size-3.5" aria-hidden="true" />
+              <Icon icon={SentIcon} className="size-3.5" aria-hidden="true" />
               Publish{" "}
               <span className="font-mono tabular-nums">
                 {metrics.draftShiftCount}
@@ -1053,7 +1085,7 @@ export function WeekBulkActions({
           <DialogHeader>
             <div className="flex items-center gap-2">
               <span className="flex size-8 items-center justify-center rounded-lg bg-error-container text-on-error-container">
-                <RotateCcw className="size-4" aria-hidden="true" />
+                <Icon icon={Undo02Icon} className="size-4" aria-hidden="true" />
               </span>
               <div>
                 <DialogTitle className="text-headline-md text-[17px] font-bold text-foreground">

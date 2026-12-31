@@ -8,13 +8,14 @@ import {
 } from "react"
 import { useDraggable, useDroppable } from "@dnd-kit/core"
 import {
-  AlertCircle,
-  AlertTriangle,
-  ArrowLeftRight,
-  Coffee,
-  Copy,
-  StickyNote,
-} from "lucide-react"
+  Alert02Icon,
+  AlertCircleIcon,
+  ArrowLeftRightIcon,
+  Coffee02Icon,
+  Copy01Icon,
+  StickyNote01Icon,
+} from "@hugeicons/core-free-icons"
+import { Icon } from "@/components/ui/icon"
 import {
   Tooltip,
   TooltipContent,
@@ -276,7 +277,7 @@ export function ShiftCardView({
               data-testid="duplicate-overlay-badge"
               className="inline-flex items-center gap-0.5 rounded-full bg-accent-volt px-1.5 py-0.5 text-[10px] font-bold tracking-[0.04em] text-on-accent-volt uppercase"
             >
-              <Copy className="size-2.5" aria-hidden="true" />
+              <Icon icon={Copy01Icon} className="size-2.5" aria-hidden="true" />
               Copy
             </span>
           )}
@@ -333,9 +334,17 @@ export function ShiftCardView({
                 }
               >
                 {hasHardConflict ? (
-                  <AlertCircle className="size-2.5" aria-hidden="true" />
+                  <Icon
+                    icon={AlertCircleIcon}
+                    className="size-2.5"
+                    aria-hidden="true"
+                  />
                 ) : (
-                  <AlertTriangle className="size-2.5" aria-hidden="true" />
+                  <Icon
+                    icon={Alert02Icon}
+                    className="size-2.5"
+                    aria-hidden="true"
+                  />
                 )}
               </TooltipTrigger>
               <TooltipContent
@@ -368,7 +377,7 @@ export function ShiftCardView({
               title={`${shift.breakMinutes}m unpaid break`}
               className="inline-flex items-center gap-0.5 text-[10px]"
             >
-              <Coffee className="size-2.5" aria-hidden="true" />
+              <Icon icon={Coffee02Icon} className="size-2.5" aria-hidden="true" />
               <span className="font-mono tabular-nums">
                 {shift.breakMinutes}m
               </span>
@@ -377,7 +386,11 @@ export function ShiftCardView({
 
           {!isCompact && hasNotes && (
             <span title={shift.notes} className="inline-flex items-center">
-              <StickyNote className="size-2.5" aria-hidden="true" />
+              <Icon
+                icon={StickyNote01Icon}
+                className="size-2.5"
+                aria-hidden="true"
+              />
             </span>
           )}
 
@@ -405,16 +418,32 @@ export function ShiftCardView({
           )}
         >
           {dropPreview.status === "swap" && (
-            <ArrowLeftRight className="size-2.5 shrink-0" aria-hidden="true" />
+            <Icon
+              icon={ArrowLeftRightIcon}
+              className="size-2.5 shrink-0"
+              aria-hidden="true"
+            />
           )}
           {dropPreview.status === "duplicate" && (
-            <Copy className="size-2.5 shrink-0" aria-hidden="true" />
+            <Icon
+              icon={Copy01Icon}
+              className="size-2.5 shrink-0"
+              aria-hidden="true"
+            />
           )}
           {dropPreview.status === "conflict" && (
-            <AlertCircle className="size-2.5 shrink-0" aria-hidden="true" />
+            <Icon
+              icon={AlertCircleIcon}
+              className="size-2.5 shrink-0"
+              aria-hidden="true"
+            />
           )}
           {dropPreview.status === "warning" && (
-            <AlertTriangle className="size-2.5 shrink-0" aria-hidden="true" />
+            <Icon
+              icon={Alert02Icon}
+              className="size-2.5 shrink-0"
+              aria-hidden="true"
+            />
           )}
           <span className="truncate">
             {dropPreview.reason ?? dropPreview.headline}

@@ -1,17 +1,18 @@
 import { useEffect, useMemo, type ReactNode } from "react"
 import {
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Flame,
-  MapPin,
-  Redo2,
-  Send,
-  Undo2,
-} from "lucide-react"
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  ArrowTurnBackwardIcon,
+  ArrowTurnForwardIcon,
+  CheckmarkCircle02Icon,
+  Fire02Icon,
+  Location01Icon,
+  SentIcon,
+} from "@hugeicons/core-free-icons"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ui/icon"
 import {
   Select,
   SelectContent,
@@ -199,7 +200,7 @@ export function TopNavBar({
               className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground"
               aria-hidden="true"
             >
-              <Flame className="size-4 text-accent-volt" />
+              <Icon icon={Fire02Icon} className="size-4 text-accent-volt" />
             </div>
             <div className="hidden min-w-0 sm:block">
               <span className="text-title-sm block truncate font-bold tracking-[-0.02em] text-foreground">
@@ -226,7 +227,8 @@ export function TopNavBar({
               aria-label="Select location"
               className="h-8 max-w-[148px] rounded-lg border-border bg-background px-2 text-xs font-semibold text-foreground hover:bg-surface-subtle focus-visible:border-primary focus-visible:ring-primary/40 xl:max-w-[200px] xl:px-2.5"
             >
-              <MapPin
+              <Icon
+                icon={Location01Icon}
                 className="size-3.5 shrink-0 text-primary"
                 aria-hidden="true"
               />
@@ -266,7 +268,11 @@ export function TopNavBar({
                     aria-label="Previous week"
                     className="size-7 rounded-md text-foreground hover:bg-background"
                   >
-                    <ChevronLeft className="size-4" aria-hidden="true" />
+                    <Icon
+                      icon={ArrowLeft01Icon}
+                      className="size-4"
+                      aria-hidden="true"
+                    />
                   </Button>
                 }
               />
@@ -300,7 +306,11 @@ export function TopNavBar({
                     aria-label="Next week"
                     className="size-7 rounded-md text-foreground hover:bg-background"
                   >
-                    <ChevronRight className="size-4" aria-hidden="true" />
+                    <Icon
+                      icon={ArrowRight01Icon}
+                      className="size-4"
+                      aria-hidden="true"
+                    />
                   </Button>
                 }
               />
@@ -374,7 +384,11 @@ export function TopNavBar({
                         "cursor-not-allowed opacity-45 hover:bg-transparent hover:text-foreground",
                     )}
                   >
-                    <Undo2 className="size-4" aria-hidden="true" />
+                    <Icon
+                      icon={ArrowTurnBackwardIcon}
+                      className="size-4"
+                      aria-hidden="true"
+                    />
                   </Button>
                 }
               />
@@ -402,7 +416,11 @@ export function TopNavBar({
                         "cursor-not-allowed opacity-45 hover:bg-transparent hover:text-foreground",
                     )}
                   >
-                    <Redo2 className="size-4" aria-hidden="true" />
+                    <Icon
+                      icon={ArrowTurnForwardIcon}
+                      className="size-4"
+                      aria-hidden="true"
+                    />
                   </Button>
                 }
               />
@@ -436,9 +454,13 @@ export function TopNavBar({
             className="h-9 gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
           >
             {safeUnpublishedCount > 0 ? (
-              <Send className="size-3.5" aria-hidden="true" />
+              <Icon icon={SentIcon} className="size-3.5" aria-hidden="true" />
             ) : (
-              <CheckCircle2 className="size-3.5" aria-hidden="true" />
+              <Icon
+                icon={CheckmarkCircle02Icon}
+                className="size-3.5"
+                aria-hidden="true"
+              />
             )}
             <span>Publish</span>
             {safeUnpublishedCount > 0 ? (
